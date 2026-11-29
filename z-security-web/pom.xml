@@ -101,4 +101,16 @@
         </dependency>
 </dependencies>
 
-</project>
+</project>        <!-- 4A 板块资产自上报装配层: Provider 声明「本板块有啥」, 上报听宿主 z.ctc.asset.enabled 闸门;
+             z-ctc-common 显式钉版防 z-ctc-sso 传递旧版压掉 (同深度最近者胜) -->
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-ctc-asset-starter</artifactId>
+            <version>1.0.10</version>
+        </dependency>
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-ctc-common</artifactId>
+            <version>1.0.10</version>
+        </dependency>
+
