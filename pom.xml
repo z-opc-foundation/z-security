@@ -77,10 +77,15 @@
         <h2.version>2.2.224</h2.version>
 
         <!-- 安全线族内坐标（四段流水线的各 core）。 -->
-        <z-sense.version>1.0.0</z-sense.version>
+        <z-security-sense.version>1.0.0</z-security-sense.version>
         <z-mask.version>1.0.0</z-mask.version>
-        <z-watermark.version>1.0.0</z-watermark.version>
+        <z-security-watermark.version>1.0.0</z-security-watermark.version>
         <z-audit.version>1.0.0</z-audit.version>
+
+        <!-- 策略决策引擎（z-util-strategy）与数据计算引擎（z-etl）。 -->
+        <z-util-strategy.version>1.2.13</z-util-strategy.version>
+        <z-util-expr-sql.version>1.2.13</z-util-expr-sql.version>
+        <z-etl.version>1.0.0</z-etl.version>
 
         <!-- ⚠️ **不发 Maven Central**（groupId com.zifang = L1 内部件口径，同 z-biz）⇒ maven.deploy.skip 置 true -->
         <maven.deploy.skip>true</maven.deploy.skip>
@@ -112,8 +117,8 @@
             <!-- 族内依赖钉版本（就近 DM，z-boot-parent 接入面 pin 未收录新族坐标）。 -->
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-sense-core</artifactId>
-                <version>${z-sense.version}</version>
+                <artifactId>z-security-sense-core</artifactId>
+                <version>${z-security-sense.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
@@ -122,8 +127,8 @@
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-watermark-core</artifactId>
-                <version>${z-watermark.version}</version>
+                <artifactId>z-security-watermark-core</artifactId>
+                <version>${z-security-watermark.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
@@ -134,6 +139,25 @@
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-meta-api</artifactId>
                 <version>${z-meta.version}</version>
+            </dependency>
+            <!-- 策略决策引擎与数据计算引擎：安全线共享件（能力归属在 z-util / z-etl）。 -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-util-strategy</artifactId>
+                <version>${z-util-strategy.version}</version>
+            </dependency>
+            <!-- 钉 expr 子件版本：z-util-strategy:1.2.13 编译期用的是 expr-sql 1.2.13 的
+                 ExpressionEvaluator.compile(String)->Compiled API；z-etl-core 传递链会带 1.0.22
+                 的旧 expr-sql ⇒ 不钉版本运行期 NoSuchMethodError（2026-12-15 实测踩过）。 -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-util-expr-sql</artifactId>
+                <version>${z-util-expr-sql.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-etl-core</artifactId>
+                <version>${z-etl.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

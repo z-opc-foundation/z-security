@@ -16,7 +16,7 @@ z:
       url: ${ZEXT_CONSOLE_URL:http://192.168.31.136:8888}
   base:
     db:
-      bizsecurity:
+      security:
         host: ${Z_SECURITY_DB_HOST:127.0.0.1}
         port: ${Z_SECURITY_DB_PORT:3306}
         database: ${Z_SECURITY_DB_NAME:oc}
@@ -27,7 +27,7 @@ z:
         max-active: 10
         # 开发 / 测试直连模式：显式给 JDBC URL 时不套上面的键名模式。
         # 本仓验收项（DDL 幂等、接口可路由）就跑在本地 H2 上，**不连生产 RDS**。
-        # url: jdbc:h2:mem:bizsecurity;MODE=MySQL;DB_CLOSE_DELAY=-1
+        # url: jdbc:h2:mem:security;MODE=MySQL;DB_CLOSE_DELAY=-1
         # driver-class-name: org.h2.Driver
         # username: sa
         # password:
@@ -38,4 +38,4 @@ mybatis-plus:
 
 logging:
   level:
-    com.zifang.z.biz/security: INFO
+    com.zifang.z.security: INFO

@@ -8,13 +8,15 @@ import com.zifang.z.security.core.mapper.SecurityPolicyMapper;
 import com.zifang.z.security.core.service.LocalAuditTraceAdapter;
 import com.zifang.z.security.core.service.PersistentPolicyStore;
 import com.zifang.z.security.core.service.PolicyLedgerService;
+import com.zifang.z.security.core.insight.SecurityInsightService;
 import com.zifang.z.security.core.service.SecurityPipeline;
 import com.zifang.z.security.core.service.SecurityPolicyRegistry;
+import com.zifang.z.security.core.strategy.SecurityStrategyService;
 import com.zifang.z.security.core.support.BuiltinSecurityPolicies;
 import com.zifang.z.mask.core.service.MaskService;
 import com.zifang.z.mask.core.support.DefaultPolicies;
-import com.zifang.z.sense.core.service.SenseService;
-import com.zifang.z.watermark.core.service.WatermarkService;
+import com.zifang.z.security.sense.core.service.SenseService;
+import com.zifang.z.security.watermark.core.service.WatermarkService;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -28,7 +30,7 @@ import org.springframework.context.annotation.Import;
  * 引擎侧存储要构造器注入 Mapper，Mapper 没有 sqlSessionFactory 就是空的
  * ⇒ 数据源必须与引擎装配同生共死。
  *
- * <p><b>为什么不依赖 z-audit-starter / z-sense-starter 等四个 starter</b>：
+ * <p><b>为什么不依赖 z-audit-starter / z-security-sense-starter 等四个 starter</b>：
  * 本域数据源的 {@code @MapperScan} 要把 {@code com.zifang.z.audit.core.mapper}
  * 绑到**本域** sqlSessionFactory 上（与 z-audit 同库同表的单写者口径）；
  * 若再依赖 z-audit-starter，它自带的 {@code AuditModuleDataSource} 会对同一个 Mapper 包
@@ -37,9 +39,9 @@ import org.springframework.context.annotation.Import;
  *
  * <p>装配口径（四段流水线）：
  * <pre>
- *   z-sense-core     → SenseService   （识别）
+ *   z-security-sense-core     → SenseService   （识别）
  *   z-mask-core      → MaskService    （脱敏）
- *   z-watermark-core → WatermarkService（水印，挂溯源台账出口）
+ *   z-security-watermark-core → WatermarkService（水印，挂溯源台账出口）
  *   z-audit-core     → AuditService   （审计，落库）
  * </pre>
  * 全部 {@code @ConditionalOnMissingBean} ⇒ 宿主自己装配了同类型 bean 时本仓让位。
@@ -214,12 +216,35 @@ public class SecurityStarterAutoConfiguration {
     }
 
     /**
+     * 策略决策服务（z-util-strategy 联动：决策包 / 试运行影子 / 灰度 / 可解释轨迹）。
+     *
+     * @return 策略决策服务
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public SecurityStrategyService securityStrategyService() {
+        return new SecurityStrategyService();
+    }
+
+    /**
+     * 安全事件数据计算服务（z-etl 联动：inline.source → aggregate → collect.sink）。
+     *
+     * @return 数据计算服务
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public SecurityInsightService securityInsightService() {
+        return new SecurityInsightService();
+    }
+
+    /**
      * 安全流水线（编排层主入口）。
      *
      * @param senseService     识别服务
      * @param maskService      脱敏服务
      * @param watermarkService 水印服务
      * @param auditService     审计服务
+     * @param strategyService  策略决策服务
      * @return 流水线
      */
     @Bean
@@ -227,7 +252,8 @@ public class SecurityStarterAutoConfiguration {
     public SecurityPipeline securityPipeline(SenseService senseService,
                                             MaskService maskService,
                                             WatermarkService watermarkService,
-                                            AuditService auditService) {
-        return new SecurityPipeline(senseService, maskService, watermarkService, auditService);
+                                            AuditService auditService,
+                                            SecurityStrategyService strategyService) {
+        return new SecurityPipeline(senseService, maskService, watermarkService, auditService, strategyService);
     }
 }

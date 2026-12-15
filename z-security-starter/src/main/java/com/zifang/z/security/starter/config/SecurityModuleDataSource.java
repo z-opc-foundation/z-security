@@ -61,7 +61,7 @@ public class SecurityModuleDataSource extends ModuleDataSourceTemplate {
         if (StringUtils.hasText(url)) {
             return buildDirectDataSource(env, "z.base.db.security", url.trim());
         }
-        return buildDataSource(env, "bizsecurity");
+        return buildDataSource(env, "security");
     }
 
     /**

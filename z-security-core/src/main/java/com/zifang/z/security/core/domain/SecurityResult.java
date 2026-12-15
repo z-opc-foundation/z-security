@@ -1,7 +1,7 @@
 package com.zifang.z.security.core.domain;
 
-import com.zifang.z.sense.core.domain.SenseResult;
-import com.zifang.z.watermark.core.domain.WatermarkPayload;
+import com.zifang.z.security.sense.core.domain.SenseResult;
+import com.zifang.z.security.watermark.core.domain.WatermarkPayload;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -151,6 +151,17 @@ public class SecurityResult {
      *
      * @return 键值视图
      */
+    /** 策略决策结果（场景已安装决策包时填充：outcome / action / 版本 / 轨迹 / 影子）。 */
+    private Map<String, Object> strategy;
+
+    public Map<String, Object> getStrategy() {
+        return strategy;
+    }
+
+    public void setStrategy(Map<String, Object> strategy) {
+        this.strategy = strategy;
+    }
+
     public Map<String, Object> toView() {
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("status", status);
@@ -161,6 +172,9 @@ public class SecurityResult {
         view.put("blockReason", blockReason);
         view.put("elapsedMillis", elapsedMillis);
         view.put("traceError", traceError);
+        if (strategy != null) {
+            view.put("strategy", strategy);
+        }
         if (senseResult != null) {
             view.put("hitCount", senseResult.getHits() == null ? 0 : senseResult.getHits().size());
             view.put("categoryCounts", senseResult.getCategoryCounts());

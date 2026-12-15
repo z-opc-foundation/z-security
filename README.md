@@ -1,11 +1,13 @@
 # z-security
 
-> **数据安全域编排层** —— 场景 → 策略 → **识别 → 脱敏 → 水印 → 审计** 四段流水线。
-> 边界一句话：**只做编排与拦截判定，不自己实现四个引擎的算法。**
+> **数据安全线缝合层** —— 把 `z-security-sense` / `z-mask` / `z-security-watermark` / `z-audit` 四个独立能力仓缝合成一条流水线：场景 → 策略 → **识别 → 脱敏 → 水印 → 审计**。
+> 边界一句话：**只做缝合（编排与拦截判定），不自己实现四个引擎的算法。**
 
-安全线四层能力栈的**编排层**（业务方只报场景码）。同族：`z-sense` · `z-mask` · `z-watermark` · `z-audit`。
+安全线四层能力栈的**缝合层**（业务方只报场景码）。同族：`z-security-sense` · `z-mask` · `z-security-watermark` · `z-audit`。
 
 立项文档：lead `002_项目需求/001_特性需求/015_z-security_数据安全线`。
+
+> 仓名史：2026-10-31 建仓名 `z-biz-security`，2026-12-15 拍板正名 **`z-security`**（与立项名对齐，定位=缝合）。坐标 / 包名 / 模块名 / DDL 表名（`z_security_policy`）/ 配置键（`z.base.db.security.*`）已同步更名；GitHub 侧 `z-security` 仓于 2026-12-15 并入原 `z-biz-security` 线全部历史（旧 URL 自动重定向）。
 
 ## 📋 基本信息
 
@@ -15,7 +17,7 @@
 | 坐标 | `com.zifang:z-security`，版本 `1.0.0` |
 | parent | `io.github.yuku123:z-boot-parent:1.2.2`（Java 17 / Spring Boot 3.3.13 火车） |
 | 包名 | `com.zifang.z.security.core.*` |
-| 依赖 | `z-sense-core` · `z-mask-core` · `z-watermark-core` · `z-audit-core`（**只依赖 core，不拖 web / starter 进本 JVM**） |
+| 依赖 | `z-security-sense-core` · `z-mask-core` · `z-security-watermark-core` · `z-audit-core`（**只依赖 core，不拖 web / starter 进本 JVM**）· `z-util-strategy`（策略决策联动）· `z-etl-core`（数据计算联动） |
 | 端口 | 8098 |
 | 发布 | **不发 Maven Central**（`maven.deploy.skip=true`，同 z-biz） |
 | 模块 | `z-security-core` · `z-security-starter` · `z-security-web` |
@@ -32,6 +34,10 @@
 | **拦截判定**（命中级别 ≥ 阈值 ⇒ 拦，不出域） | ✅ | `service/SecurityPipeline#shouldBlock` |
 | 流水线结果模型 | ✅ | `domain/SecurityResult` |
 | REST 端点（跑流水线 / 查策略 / 列场景） | ✅ | `web/api/SecurityPipelineController` |
+| **策略决策联动**（决策包 / 试运行影子 TRIAL / 灰度 / 可解释轨迹，z-util-strategy） | ✅ | `strategy/SecurityStrategyService` · `strategy/SecurityPolicyDecisionPackages` |
+| **数据计算联动**（安全事件按场景 × 级别聚合，走 z-etl 管道） | ✅ | `insight/SecurityInsightService` |
+| 策略决策 REST（install / promote / evaluate / state） | ✅ | `web/api/SecurityStrategyController` |
+| 数据计算 REST（事件汇总） | ✅ | `web/api/SecurityInsightController` |
 | 策略台账化（DB + 热改 + 审批） | ✅ M2 | `service/PolicyLedgerService` · `spi/PolicyStore` · `mapper/SecurityPolicyMapper` |
 | 策略版本状态机（DRAFT/PUBLISHED/SUPERSEDED/DISABLED） | ✅ M2 | `domain/PolicyStatus` |
 | 策略回滚（**以新版本号重发老内容**） | ✅ M2 | `service/PolicyLedgerService#rollback` |
@@ -75,7 +81,23 @@
 > ⚠ **没有 L5 这一级**（分只有 L1–L4）。「不拦」要写 `null`，别写 `"L5"` ——
 > 写 `"L5"` 解析出来是 null，结果虽一样，但读代码的人会以为存在 L5。
 
-### 引擎实际分级（对齐 z-sense）
+### ★ 策略决策联动：场景装了决策包，就按决策包判（z-util-strategy）
+
+- 场景**装了决策包** ⇒ 拦截判定交给决策引擎（`SecurityPolicy` 编译成决策包：`maxLevelRank ≥ 阈值 ⇒ REJECT`、
+  `hitCount ≥ 1 ⇒ REVIEW`），结果里带 `strategy` 视图（版本 / 轨迹 / 影子）；
+- 场景**没装决策包** ⇒ 保持原阈值判定（向后兼容，既有行为不变）；
+- 候选策略两种运行模式：`TRIAL` = 全流量试运行只出影子（`shadowOutcome` / `shadowDiffers`，不生效）；
+  `ACTIVE + trafficPercent` = 灰度真生效（`hitGray=true`）；版本与分流**复用 z-util-strategy**，本仓不另写一套；
+- 阈值语义不变：**≥ 该级别即拦**（L4 阈值仍拦 L4；不拦写 `null`）；
+- 动作映射：`REJECT/MANUAL ⇒ BLOCK`、`REVIEW/SCORE ⇒ MASK`、`PASS ⇒ PASS`。
+
+### ★ 数据计算联动：安全事件聚合走 z-etl（不在本仓手写聚合）
+
+`SecurityInsightService` 把事件行喂进 z-etl 的管道
+`inline.source → aggregate(keyBy=[scene, level]) → collect.sink` 算出
+`events / blocked / masked`（`aggregate` 是滚动累计 ⇒ 取同键末行做最终值）。
+
+### 引擎实际分级（对齐 z-security-sense）
 
 | 数据类型 | 级别 |
 |---|---|
@@ -243,6 +265,12 @@ MaskResult masked = (sense != null)
 | **GET** | `/z-team/api/security/policy/ledger` | **台账全量查询**（所有场景的所有版本） |
 | **GET** | `/z-team/api/security/policy/published` | 当前生效策略视图 |
 | **POST** | `/z-team/api/security/policy/refresh` | 手动热改刷新（改了库没发版时兜一把） |
+| **POST** | `/z-team/api/security/strategy/install/{scene}` | 把注册表场景策略装成当前决策包（ACTIVE） |
+| **GET** | `/z-team/api/security/strategy/{scene}` | 查决策状态（当前/候选版本、运行模式、灰度比例） |
+| **POST** | `/z-team/api/security/strategy/promote/{scene}` | 晋级候选策略（`trial=true` 试运行影子 / `trial=false` + `percent` 灰度） |
+| **POST** | `/z-team/api/security/strategy/evaluate/{scene}` | 用当前决策包评估事实（返回 outcome/action/轨迹/影子） |
+| **DELETE** | `/z-team/api/security/strategy/{scene}/candidate` | 清掉候选策略（保留当前） |
+| **POST** | `/z-team/api/security/insights/summary` | 安全事件按场景 × 级别汇总（z-etl 管道计算） |
 | GET | `/api/security/health` | 健康检查（**无 /z-team 前缀**） |
 
 **业务方怎么用**：只报场景码 + 内容，不自己拼脱敏策略。
@@ -269,6 +297,8 @@ z-security/
 │       ├── mapper/    SecurityPolicyMapper
 │       ├── service/   SecurityPipeline（编排）· SecurityPolicyRegistry
 │       │              PolicyLedgerService（台账）· PersistentPolicyStore
+│       ├── strategy/  SecurityStrategyService · SecurityPolicyDecisionPackages · StrategyDecisionView · SecurityFacts
+│       ├── insight/   SecurityInsightService（z-etl 管道聚合）
 │       └── support/   BuiltinSecurityPolicies（5 个内置场景）· InMemoryPolicyStore
 ├── z-security-starter/
 │   └── src/main/java/com/zifang/z/security/starter/config/
@@ -295,16 +325,16 @@ z-security/
 
 ```bash
 export JAVA_HOME=/Users/zifang/Library/Java/JavaVirtualMachines/corretto-17.0.19/Contents/Home
-mvn -f z-security-core/pom.xml test       # 70 例
-mvn -f z-security-starter/pom.xml test    # 3 例（H2 真落库）
-mvn -f z-security-web/pom.xml test        # 23 例（H2 + 真 HTTP）
+mvn -f z-security-core/pom.xml test       # 85 例
+mvn -f z-security-starter/pom.xml test    # 5 例（H2 真落库）
+mvn -f z-security-web/pom.xml test        # 28 例（H2 + 真 HTTP）
 ```
 
 > **CI**：push / PR 自动跑 GitHub Actions（`.github/workflows/ci.yml`：JDK 17 + `mvn -B -ntp verify`）。
 > 因四引擎 core **未发 Central**，CI 先检出四个兄弟仓装 `*-core` 再构建本仓
 > —— 需在本仓 Secrets 配 `Z_OPC_FOUNDATION_TOKEN`（classic，scope=repo），没配则 CI 红（基础设施缺口）。
 
-**core 70 例**（21 + 5 + 26 + 9 + 9）：识别+脱敏、普通文本零改动、null 安全、禁用策略透传、
+**core 85 例**（21 + 5 + 26 + 9 + 9 + **15 策略联动**）：识别+脱敏、普通文本零改动、null 安全、禁用策略透传、
 拦截（≥ 阈值）、**阈值区分 L3/L4**、null 阈值永不拦、拦截不外泄原文、
 水印阶段生效/不生效、先脱敏后水印、审计留痕/不审计、拦截也留痕（DENIED）、
 策略注册表（按场景 / 兜底）、内置 5 场景、查看场景不拦、阶段解析、默认阶段顺序、结果视图；
@@ -324,16 +354,24 @@ mvn -f z-security-web/pom.xml test        # 23 例（H2 + 真 HTTP）
 幂等、空码拒写、反查命中、查不到返 null、**查不了抛异常**、
 优先取 WM 行、**出口抛异常仍如实报 false**、事件按时间正序。
 
-**web 23 例**（8 + 10 + 5）：查看场景只脱敏、导出场景脱敏+水印、导出场景 L3 ⇒ **403**、
+**「策略决策联动」15 例**（core）：策略装包评估（L3 拦 / L2 脱敏 / 无命中放行 + 轨迹）、
+阈值 L4 只脱敏、**试运行 TRIAL 只出影子不改生效**、灰度 100% 真生效 + `hitGray` + 清候选回滚、
+未安装守护、`blockThreshold=null` 只脱敏；**流水线 × 决策包 5 例**：装了决策包按决策包判且带 `strategy` 视图、
+试运行影子写进结果、没装决策包保持原阈值、L4 阈值仍拦 L4；**数据计算 4 例**（z-etl 管道汇总 / overview / 空事件 / 缺省归 UNKNOWN-NONE）。
+
+**web 28 例**（8 + 10 + 5 + **5 新**）：查看场景只脱敏、导出场景脱敏+水印、导出场景 L3 ⇒ **403**、
 导出场景 L4 ⇒ 403、未登记场景走兜底、策略查询端点、场景列表端点、健康检查可路由；
 **「策略台账」10 例**：发布落库 + 热改生效、**操作人为空 400 且不落库**、
 **变更原因为空 400**、一场景一版、**回滚建新版且历史不丢**、台账全量查询（含原因/操作人）、
 停用、DDL 幂等、**重启后策略不丢**、**台账为空 ⇒ 播种内置 5 场景**；
 **「溯源闭环 E2E」5 例**（`SecurityTraceClosureE2ETest`，真落库）：
 **两条行都在**（WM + SEC）、水印行带单号/操作人/租户、**无溯源缺口**（`traceError` 为空）、
-反查 200 + `trace` 单条视图、查不到 ⇒ **404**。
+反查 200 + `trace` 单条视图、查不到 ⇒ **404**；
+**「策略决策网关」5 例**（`SecurityStrategyApiE2ETest`）：install→evaluate 网关真 HTTP、
+promote TRIAL 影子 / 灰度 100% / DELETE 清候选、错误路径 400（未安装评估 / 非法 percent）、
+数据计算汇总、events 非数组 ⇒ 400。
 
-**starter 3 例**（嵌入式装配，宿主模拟应用放 `com.example.embedhost` 无关包树 ⇒ 组件扫描不可能兜底）：
+**starter 5 例**（嵌入式装配，宿主模拟应用放 `com.example.embedhost` 无关包树 ⇒ 组件扫描不可能兜底）：
 纯宿主只靠 `AutoConfiguration.imports` 装出**编排引擎全家 + 本域数据源**（流水线/台账/装载器/审计/数据源齐备）、
 **嵌入的流水线真跑**（查看场景 L3 身份证被遮蔽）+ **编排层直写台账可反查**（带链哈希）、
 **imports 完整性逐行 `Class.forName` 纯机械校验**（实测：正向用例抓不住包名笔误——
@@ -343,13 +381,13 @@ Spring 侧有容错；本仓 web 的 imports 曾有真实斜杠笔误且管控�
 
 | 坑 | 现象 | 修法 |
 |---|---|---|
-| **测试数据校验位不对** | 身份证 `11010119900307123X` 校验位不过 ⇒ 引擎不命中 ⇒ 用例假红 | 换成 z-sense 里已验证的 `110101199003078515` |
+| **测试数据校验位不对** | 身份证 `11010119900307123X` 校验位不过 ⇒ 引擎不命中 ⇒ 用例假红 | 换成 z-security-sense 里已验证的 `110101199003078515` |
 | **分级假设错** | 以为身份证是 L4，实际引擎口径是 **L3**（银行卡/凭据才是 L4） | 改测试阈值并**同步改内置策略**（导出场景改 L3 起拦） |
 | **骨架生成器包名笔误** | `com.zifang.z.biz/security.web.api`（斜杠混进包名）⇒ 编译期 `';' expected` | 全五仓扫 `com\.zifang\.z\.[a-z-]+/` 批量修 |
 | **★★ imports 文件斜杠笔误（编译期看不见）** | web 的 `AutoConfiguration.imports` 里是 `com.zifang.z.biz/security.web.config...` —— 编译器不管资源文件 ⇒ 编译过；管控面测试走**同包组件扫描兜底** ⇒ **一个测试都没让它变红** | 改成点号；starter 的宿主模拟放无关包树（扫描兜不了底）+ **imports 完整性测试逐行 `Class.forName`**（纯机械校验，变异验证过：常态绿 / 斜杠变异红） |
 | **测试断言写歪** | 期望 `status=PASS` 但实际 `MASKED`（有脱敏就是 MASKED）；导出场景用身份证 ⇒ 被 L3 阈值拦 ⇒ 403 | 改期望值；改用 L2 地址验证「脱敏+水印」两件事同时生效 |
 | **`SensitiveDetector` 不是函数式接口** | 有 `detect` + `name` 两个方法 ⇒ 不能用 lambda 构造「坏识别器」 | 写匿名内部类实现两个方法 |
-| **重叠消解口径与 z-sense 不一致** | z-sense 是「级别高者**替换**旧命中」，自己实现成「先占位者一律留」⇒ 上游已消解的命中被再消一次可能消出不同结果 ⇒ 错位遮蔽 | 与 `SenseResult#addHit` **逐条比对同算法**，并写单测钉住 |
+| **重叠消解口径与 z-security-sense 不一致** | z-security-sense 是「级别高者**替换**旧命中」，自己实现成「先占位者一律留」⇒ 上游已消解的命中被再消一次可能消出不同结果 ⇒ 错位遮蔽 | 与 `SenseResult#addHit` **逐条比对同算法**，并写单测钉住 |
 | **★★ 台账读空 ⇒ 注册表被清空** | 启动装载时台账表不存在 ⇒ 拿到空列表 ⇒ `replaceAll(空)` ⇒ **内置 5 场景全没** ⇒ 全部降级 DEFAULT（阈值 L4）⇒ L3 身份证/手机号直接出域 | **装载不出任何生效策略时就不碰注册表**；web 层热改同样加这个守卫 |
 | **原子替换被中途态打断** | 热改若「先清空再逐条加」⇒ 并发窗口内看到空注册表 ⇒ 阈值掉到 L4 ⇒ 敏感数据出域 | `replaceAll` 先构造新表再一次性换引用 |
 | **`InitializingBean` 里读台账** | 上下文未就绪 ⇒ Mapper / DataSource 可能没起来 ⇒ 读台账必失败 | 改用 `ApplicationReadyEvent` |
