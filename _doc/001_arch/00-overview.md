@@ -42,9 +42,11 @@ z-security/
 
 三条结构约束：
 
-1. **只依赖四个仓的 `-core`**（starter 也是），不把任何仓的 web / starter 拖进本 JVM ——
+1. **引入四个仓的 `-web` 完整模块**（传递带 starter/core），引擎装配仍统一由本仓 starter 提供 ——
    编排层与引擎同进程，无 RPC 依赖；本域数据源的双包 `@MapperScan` 要把 z-security-audit Mapper
-   绑到本域 sqlSessionFactory（同库同表单写者口径），依赖 z-security-audit-starter 会引发双扫描冲突；
+   绑到本域 sqlSessionFactory（同库同表单写者口径），四引擎自带的装配/数据源自动配置带
+   `@AutoConfigureAfter(SecurityStarterAutoConfiguration)` + `@ConditionalOnMissingBean(SecurityModuleDataSource)`
+   让位护栏，宿主存在本仓统一装配时自动退场，避免双扫描冲突；
 2. **注册表是运行期唯一判定入口**，台账是**持久化唯一权威源**，两者靠 `replaceAll` 原子衔接；
 3. 本仓是 **L1 业务编排仓**：`groupId=com.zifang`、`maven.deploy.skip=true`，**不发 Central**（同 z-biz）。
 

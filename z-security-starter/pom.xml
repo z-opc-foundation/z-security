@@ -23,27 +23,29 @@
             <artifactId>z-security-core</artifactId>
             <version>${project.version}</version>
         </dependency>
-        <!-- 编排层直接依赖四个能力仓的 core（不是它们的 starter）：
+        <!-- 编排层引入四个能力仓的 -web 完整模块（传递带 starter/core）：
              本域数据源的 @MapperScan 要把 z-security-audit Mapper 绑到本域 sqlSessionFactory 上
-             （同库同表单写者口径），依赖 z-security-audit-starter 会引发双 @MapperScan 冲突。 -->
+             （同库同表单写者口径）；四引擎的 *StarterAutoConfiguration / *ModuleDataSource 已加
+             @AutoConfigureAfter(SecurityStarterAutoConfiguration) + @ConditionalOnMissingBean(SecurityModuleDataSource)
+             让位护栏 ⇒ 本仓统一装配在场时引擎自带装配退场，不会出现同一 Mapper 包被二次 @MapperScan。 -->
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-security-sense-core</artifactId>
+            <artifactId>z-security-sense-web</artifactId>
             <version>${z-security-sense.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-security-mask-core</artifactId>
+            <artifactId>z-security-mask-web</artifactId>
             <version>${z-security-mask.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-security-watermark-core</artifactId>
+            <artifactId>z-security-watermark-web</artifactId>
             <version>${z-security-watermark.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-security-audit-core</artifactId>
+            <artifactId>z-security-audit-web</artifactId>
             <version>${z-security-audit.version}</version>
         </dependency>
         <!-- ModuleDataSourceTemplate 所在：z.base.db.* 键名模式的权威实现（本域数据源装配用）。 -->

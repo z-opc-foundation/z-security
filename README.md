@@ -17,7 +17,7 @@
 | 坐标 | `com.zifang:z-security`，版本 `1.0.0` |
 | parent | `io.github.yuku123:z-boot-parent:1.2.2`（Java 17 / Spring Boot 3.3.13 火车） |
 | 包名 | `com.zifang.z.security.core.*` |
-| 依赖 | `z-security-sense-core` · `z-security-mask-core` · `z-security-watermark-core` · `z-security-audit-core`（**只依赖 core，不拖 web / starter 进本 JVM**）· `z-util-strategy`（策略决策联动）· `z-etl-core`（数据计算联动） |
+| 依赖 | `z-security-sense-web` · `z-security-mask-web` · `z-security-watermark-web` · `z-security-audit-web`（**引入四引擎 `-web` 完整模块**；引擎装配仍由本仓 starter 统一提供，四引擎自带的自动装配见本仓 `SecurityModuleDataSource` 自动让位）· `z-util-strategy`（策略决策联动）· `z-etl-core`（数据计算联动） |
 | 端口 | 8098 |
 | 发布 | **不发 Maven Central**（`maven.deploy.skip=true`，同 z-biz） |
 | 模块 | `z-security-core` · `z-security-starter` · `z-security-web` |
@@ -316,10 +316,11 @@ z-security/
 
 > **编排引擎装配只有一处**：本仓 starter **自足带走本域数据源**
 > （引擎侧存储要构造器注入 Mapper，Mapper 没有 sqlSessionFactory 就是空的
-> ⇒ 数据源必须与引擎装配同生共死）。**starter 直接依赖四个能力仓的 `-core` 而非它们的
-> starter** —— 本域数据源的双包 `@MapperScan` 要把 z-security-audit Mapper 绑到本域
-> sqlSessionFactory（同库同表单写者口径），依赖 z-security-audit-starter 会引发同一个 Mapper 包
-> 被两个数据源二次 `@MapperScan` 的冲突。
+> ⇒ 数据源必须与引擎装配同生共死）。依赖上引入四个能力仓的 **`-web`** 完整模块（传递带
+> starter/core）：本域数据源的双包 `@MapperScan` 要把 z-security-audit Mapper 绑到本域
+> sqlSessionFactory（同库同表单写者口径），因此四引擎自带的数据源/装配自动配置带
+> `@AutoConfigureAfter(SecurityStarterAutoConfiguration)` 排序 + `@ConditionalOnMissingBean(SecurityModuleDataSource)`
+> 让位护栏 —— 宿主存在本仓统一装配时自动退场，避免同一 Mapper 包被二次 `@MapperScan` 的冲突。
 
 ## 🧪 测试
 
@@ -402,7 +403,7 @@ Spring 侧有容错；本仓 web 的 imports 曾有真实斜杠笔误且管控�
 本项目文档统一收口在 `_doc/` 下（lead 002 规范八类固定编号表，桶按需存在）:
 
 - [`_doc/001_arch/`](_doc/001_arch/) — 架构与不变式：
-  - [`00-overview.md`](_doc/001_arch/00-overview.md) — 总体设计（四段流水线、只依赖四仓 core、注册表/台账双权威源、十二条不变式含「台账读不出绝不清空注册表」、已知边界）。
+  - [`00-overview.md`](_doc/001_arch/00-overview.md) — 总体设计（四段流水线、引入四仓 -web 完整模块、注册表/台账双权威源、十二条不变式含「台账读不出绝不清空注册表」、已知边界）。
 - [`_doc/002_deploy/`](_doc/002_deploy/) — 部署资产与初始化 SQL：
   - [`init.sql`](_doc/002_deploy/init.sql) — 策略台账表 `z_security_policy`（幂等）。
   - [`00-deploy-modes.md`](_doc/002_deploy/00-deploy-modes.md) — 部署三模式（同进程直写 / 分进程 HTTP / 独立审计域：单写者归属、配置键、防链分叉禁配清单、代码现状与缺口）。

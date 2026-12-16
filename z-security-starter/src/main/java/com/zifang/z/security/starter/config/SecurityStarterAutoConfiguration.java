@@ -30,19 +30,20 @@ import org.springframework.context.annotation.Import;
  * 引擎侧存储要构造器注入 Mapper，Mapper 没有 sqlSessionFactory 就是空的
  * ⇒ 数据源必须与引擎装配同生共死。
  *
- * <p><b>为什么不依赖 z-security-audit-starter / z-security-sense-starter 等四个 starter</b>：
- * 本域数据源的 {@code @MapperScan} 要把 {@code com.zifang.z.security.audit.core.mapper}
- * 绑到**本域** sqlSessionFactory 上（与 z-security-audit 同库同表的单写者口径）；
- * 若再依赖 z-security-audit-starter，它自带的 {@code AuditModuleDataSource} 会对同一个 Mapper 包
- * 二次 {@code @MapperScan}（绑另一个 factory）⇒ 双扫描冲突。故编排层直接依赖四个
- * <b>core</b>，自带全套引擎装配。
+ * <p><b>与四引擎自动装配的关系（引入 -web 后）</b>：依赖四个能力仓的 {@code -web} 完整模块
+ * （传递带其 starter/core）。本域数据源的 {@code @MapperScan} 要把
+ * {@code com.zifang.z.security.audit.core.mapper} 绑到**本域** sqlSessionFactory 上
+ * （与 z-security-audit 同库同表的单写者口径）；四引擎的 {@code *StarterAutoConfiguration} 与
+ * {@code *ModuleDataSource} 已加 {@code @AutoConfigureAfter(SecurityStarterAutoConfiguration)}
+ * + {@code @ConditionalOnMissingBean(SecurityModuleDataSource)} 让位护栏 ⇒ 本仓统一装配在场时
+ * 引擎自带装配退场，不会出现同一 Mapper 包被二次 {@code @MapperScan}。
  *
  * <p>装配口径（四段流水线）：
  * <pre>
- *   z-security-sense-core     → SenseService   （识别）
- *   z-security-mask-core      → MaskService    （脱敏）
- *   z-security-watermark-core → WatermarkService（水印，挂溯源台账出口）
- *   z-security-audit-core     → AuditService   （审计，落库）
+ *   z-security-sense-web     → SenseService   （识别）
+ *   z-security-mask-web      → MaskService    （脱敏）
+ *   z-security-watermark-web → WatermarkService（水印，挂溯源台账出口）
+ *   z-security-audit-web     → AuditService   （审计，落库）
  * </pre>
  * 全部 {@code @ConditionalOnMissingBean} ⇒ 宿主自己装配了同类型 bean 时本仓让位。
  *

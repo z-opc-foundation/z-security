@@ -117,28 +117,40 @@
             <!-- 族内依赖钉版本（就近 DM，z-boot-parent 接入面 pin 未收录新族坐标）。 -->
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-security-sense-core</artifactId>
+                <artifactId>z-security-sense-web</artifactId>
                 <version>${z-security-sense.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-security-mask-core</artifactId>
+                <artifactId>z-security-mask-web</artifactId>
                 <version>${z-security-mask.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-security-watermark-core</artifactId>
+                <artifactId>z-security-watermark-web</artifactId>
                 <version>${z-security-watermark.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-security-audit-core</artifactId>
+                <artifactId>z-security-audit-web</artifactId>
                 <version>${z-security-audit.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-meta-api</artifactId>
                 <version>${z-meta.version}</version>
+            </dependency>
+            <!-- 4A 资产自上报：z-security-sense-web 传递钉的 z-ctc-common:1.0.6 缺 AssetManifestProvider
+                 （1.0.10 才有）⇒ 统一抬到 1.0.10，防止旧版按最近深度压掉新类。 -->
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-ctc-asset-starter</artifactId>
+                <version>1.0.10</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-ctc-common</artifactId>
+                <version>1.0.10</version>
             </dependency>
             <!-- 策略决策引擎与数据计算引擎：安全线共享件（能力归属在 z-util / z-etl）。 -->
             <dependency>

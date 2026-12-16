@@ -57,14 +57,14 @@ jobs:
           java-version: '17'
           cache: maven
 
-      # 只装 core 模块（编排层的依赖面就这四个坐标）；-DskipTests 不跑兄弟仓测试 ——
+      # 装四个兄弟仓的 -web 模块（连同其依赖的 core/starter，-am）；-DskipTests 不跑兄弟仓测试 ——
       # 四个仓各自的 CI 负责自己的测试，这里只解决坐标可得性。
-      - name: Install sibling engine cores
+      - name: Install sibling engine web modules
         run: |
           set -e
           for repo in z-security-sense z-security-mask z-security-watermark z-security-audit; do
-            echo "==== install $repo-core ===="
-            mvn -B -ntp -f ".sibling/$repo/pom.xml" -pl "$repo-core" install -DskipTests
+            echo "==== install $repo-web ===="
+            mvn -B -ntp -f ".sibling/$repo/pom.xml" -pl "$repo-web" -am install -DskipTests
           done
 
       - name: Build and test
