@@ -919,7 +919,7 @@ def scan_maven_modules(root):
         me = am.group(1)
         # ⚠ 父 pom（<packaging>pom</packaging>）只是聚合声明，不是架构单元。
         #   它天然依赖所有子模块 ⇒ 若参与角色检查，必然报一堆假倒挂。
-        #   实测 z-audit（父 pom artifactId=z-audit）被判成 api ⇒ 报 3 条假违例。
+        #   实测 z-security-audit（父 pom artifactId=z-security-audit）被判成 api ⇒ 报 3 条假违例。
         if re.search(r"<packaging>\s*pom\s*</packaging>", stripped):
             parents.add(me)
             continue
@@ -974,7 +974,7 @@ def module_role_violations(mgraph, mroles):
                ("starter", "core"), ("starter", "web"), ("starter", "api"),
                ("api", "api"),
                # ⚠ web → starter 是**正常**的：web 模块靠 starter 完成装配。
-               #   实测五仓（z-audit/z-sense/z-watermark…）全部命中这一条 ⇒ 是规则漏写，不是缺陷。
+               #   实测五仓（z-security-audit/z-sense/z-watermark…）全部命中这一条 ⇒ 是规则漏写，不是缺陷。
                ("web", "starter")}
     for m, deps in mgraph.items():
         r = mroles.get(m, "unknown")

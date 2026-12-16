@@ -1,15 +1,15 @@
 package com.zifang.z.security.core;
 
-import com.zifang.z.audit.core.service.AuditService;
-import com.zifang.z.audit.core.support.InMemoryAuditStore;
+import com.zifang.z.security.audit.core.service.AuditService;
+import com.zifang.z.security.audit.core.support.InMemoryAuditStore;
 import com.zifang.z.security.core.domain.SecurityPolicy;
 import com.zifang.z.security.core.domain.SecurityResult;
 import com.zifang.z.security.core.domain.SecurityStage;
 import com.zifang.z.security.core.service.SecurityPipeline;
 import com.zifang.z.security.core.service.SecurityPolicyRegistry;
 import com.zifang.z.security.core.support.BuiltinSecurityPolicies;
-import com.zifang.z.mask.core.service.MaskService;
-import com.zifang.z.mask.core.support.DefaultPolicies;
+import com.zifang.z.security.mask.core.service.MaskService;
+import com.zifang.z.security.mask.core.support.DefaultPolicies;
 import com.zifang.z.security.sense.core.service.SenseService;
 import com.zifang.z.security.watermark.core.domain.WatermarkPayload;
 import com.zifang.z.security.watermark.core.service.WatermarkService;
@@ -260,7 +260,7 @@ class SecurityPipelineTest {
         pipeline.run("身份证 " + ID_CARD, policy, payload(), "op-1");
 
         assertEquals(1, auditStore.size(), "拦截也必须留痕");
-        assertEquals(com.zifang.z.audit.core.domain.AuditResult.DENIED,
+        assertEquals(com.zifang.z.security.audit.core.domain.AuditResult.DENIED,
                 auditStore.all().get(0).getResult());
     }
 

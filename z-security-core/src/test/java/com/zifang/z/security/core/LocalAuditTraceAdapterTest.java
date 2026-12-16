@@ -1,9 +1,9 @@
 package com.zifang.z.security.core;
 
-import com.zifang.z.audit.core.domain.AuditEvent;
-import com.zifang.z.audit.core.service.AuditService;
-import com.zifang.z.audit.core.service.AuditTraceService;
-import com.zifang.z.audit.core.support.InMemoryAuditStore;
+import com.zifang.z.security.audit.core.domain.AuditEvent;
+import com.zifang.z.security.audit.core.service.AuditService;
+import com.zifang.z.security.audit.core.service.AuditTraceService;
+import com.zifang.z.security.audit.core.support.InMemoryAuditStore;
 import com.zifang.z.security.core.service.LocalAuditTraceAdapter;
 import com.zifang.z.security.watermark.core.domain.WatermarkTrace;
 import com.zifang.z.security.watermark.core.spi.WatermarkTraceUnavailableException;
@@ -144,7 +144,7 @@ class LocalAuditTraceAdapterTest {
     @DisplayName("★ 写侧：台账写失败（出口抛异常）⇒ 返回 false（**不外抛**）")
     void recordFailureDoesNotThrow() {
         // ⚠ AuditSink 有两个抽象方法（accept / name）⇒ 不能用 lambda ⇒ 匿名内部类
-        AuditService service = new AuditService(new com.zifang.z.audit.core.spi.AuditSink() {
+        AuditService service = new AuditService(new com.zifang.z.security.audit.core.spi.AuditSink() {
             @Override
             public boolean accept(AuditEvent event) {
                 throw new IllegalStateException("库炸了");

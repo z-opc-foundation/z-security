@@ -15,11 +15,11 @@ public enum SecurityStage {
 
     /** 识别：扫出敏感数据的位置与分级（z-security-sense）。 */
     SENSE,
-    /** 脱敏：按策略遮蔽敏感数据（z-mask）。 */
+    /** 脱敏：按策略遮蔽敏感数据（z-security-mask）。 */
     MASK,
     /** 水印：给内容打溯源水印（z-security-watermark）。 */
     WATERMARK,
-    /** 审计：留痕（z-audit）。 */
+    /** 审计：留痕（z-security-audit）。 */
     AUDIT;
 
     /**

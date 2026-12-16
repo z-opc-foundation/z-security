@@ -24,8 +24,8 @@
             <version>${project.version}</version>
         </dependency>
         <!-- 编排层直接依赖四个能力仓的 core（不是它们的 starter）：
-             本域数据源的 @MapperScan 要把 z-audit Mapper 绑到本域 sqlSessionFactory 上
-             （同库同表单写者口径），依赖 z-audit-starter 会引发双 @MapperScan 冲突。 -->
+             本域数据源的 @MapperScan 要把 z-security-audit Mapper 绑到本域 sqlSessionFactory 上
+             （同库同表单写者口径），依赖 z-security-audit-starter 会引发双 @MapperScan 冲突。 -->
         <dependency>
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-security-sense-core</artifactId>
@@ -33,8 +33,8 @@
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-mask-core</artifactId>
-            <version>${z-mask.version}</version>
+            <artifactId>z-security-mask-core</artifactId>
+            <version>${z-security-mask.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
@@ -43,8 +43,8 @@
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-audit-core</artifactId>
-            <version>${z-audit.version}</version>
+            <artifactId>z-security-audit-core</artifactId>
+            <version>${z-security-audit.version}</version>
         </dependency>
         <!-- ModuleDataSourceTemplate 所在：z.base.db.* 键名模式的权威实现（本域数据源装配用）。 -->
         <dependency>

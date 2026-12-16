@@ -52,8 +52,8 @@
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-mask-core</artifactId>
-            <version>${z-mask.version}</version>
+            <artifactId>z-security-mask-core</artifactId>
+            <version>${z-security-mask.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
@@ -62,8 +62,8 @@
         </dependency>
         <dependency>
             <groupId>io.github.yuku123</groupId>
-            <artifactId>z-audit-core</artifactId>
-            <version>${z-audit.version}</version>
+            <artifactId>z-security-audit-core</artifactId>
+            <version>${z-security-audit.version}</version>
         </dependency>
 
         <!-- 策略决策联动：决策包 / 灰度 / 试运行影子 / 可解释轨迹（z-util-strategy）。 -->

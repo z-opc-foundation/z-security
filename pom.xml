@@ -78,9 +78,9 @@
 
         <!-- 安全线族内坐标（四段流水线的各 core）。 -->
         <z-security-sense.version>1.0.0</z-security-sense.version>
-        <z-mask.version>1.0.0</z-mask.version>
+        <z-security-mask.version>1.0.0</z-security-mask.version>
         <z-security-watermark.version>1.0.0</z-security-watermark.version>
-        <z-audit.version>1.0.0</z-audit.version>
+        <z-security-audit.version>1.0.0</z-security-audit.version>
 
         <!-- 策略决策引擎（z-util-strategy）与数据计算引擎（z-etl）。 -->
         <z-util-strategy.version>1.2.13</z-util-strategy.version>
@@ -122,8 +122,8 @@
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-mask-core</artifactId>
-                <version>${z-mask.version}</version>
+                <artifactId>z-security-mask-core</artifactId>
+                <version>${z-security-mask.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
@@ -132,8 +132,8 @@
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
-                <artifactId>z-audit-core</artifactId>
-                <version>${z-audit.version}</version>
+                <artifactId>z-security-audit-core</artifactId>
+                <version>${z-security-audit.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>

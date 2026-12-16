@@ -1,9 +1,9 @@
 # z-security
 
-> **数据安全线缝合层** —— 把 `z-security-sense` / `z-mask` / `z-security-watermark` / `z-audit` 四个独立能力仓缝合成一条流水线：场景 → 策略 → **识别 → 脱敏 → 水印 → 审计**。
+> **数据安全线缝合层** —— 把 `z-security-sense` / `z-security-mask` / `z-security-watermark` / `z-security-audit` 四个独立能力仓缝合成一条流水线：场景 → 策略 → **识别 → 脱敏 → 水印 → 审计**。
 > 边界一句话：**只做缝合（编排与拦截判定），不自己实现四个引擎的算法。**
 
-安全线四层能力栈的**缝合层**（业务方只报场景码）。同族：`z-security-sense` · `z-mask` · `z-security-watermark` · `z-audit`。
+安全线四层能力栈的**缝合层**（业务方只报场景码）。同族：`z-security-sense` · `z-security-mask` · `z-security-watermark` · `z-security-audit`。
 
 立项文档：lead `002_项目需求/001_特性需求/015_z-security_数据安全线`。
 
@@ -17,7 +17,7 @@
 | 坐标 | `com.zifang:z-security`，版本 `1.0.0` |
 | parent | `io.github.yuku123:z-boot-parent:1.2.2`（Java 17 / Spring Boot 3.3.13 火车） |
 | 包名 | `com.zifang.z.security.core.*` |
-| 依赖 | `z-security-sense-core` · `z-mask-core` · `z-security-watermark-core` · `z-audit-core`（**只依赖 core，不拖 web / starter 进本 JVM**）· `z-util-strategy`（策略决策联动）· `z-etl-core`（数据计算联动） |
+| 依赖 | `z-security-sense-core` · `z-security-mask-core` · `z-security-watermark-core` · `z-security-audit-core`（**只依赖 core，不拖 web / starter 进本 JVM**）· `z-util-strategy`（策略决策联动）· `z-etl-core`（数据计算联动） |
 | 端口 | 8098 |
 | 发布 | **不发 Maven Central**（`maven.deploy.skip=true`，同 z-biz） |
 | 模块 | `z-security-core` · `z-security-starter` · `z-security-web` |
@@ -168,7 +168,7 @@ DEFAULT 兜底（阈值 L4）⇒ **身份证 / 手机号这类 L3 数据直接�
 ### ★ 编排层只识别一次（M2 落地）
 
 SENSE 阶段跑一次识别拿到分级做**拦截判定**，MASK 阶段把**同一份命中列表**交给
-z-mask 的「按命中脱敏」重载 ⇒ **全文只扫一遍**。
+z-security-mask 的「按命中脱敏」重载 ⇒ **全文只扫一遍**。
 
 ```java
 MaskResult masked = (sense != null)
@@ -226,7 +226,7 @@ MaskResult masked = (sense != null)
 
 #### ⚠ 单写者口径与部署前提
 
-`z_audit_event` 的**唯一权威写者是 z-audit 服务**（哈希链要求单写者 ——
+`z_audit_event` 的**唯一权威写者是 z-security-audit 服务**（哈希链要求单写者 ——
 多写者各持链尾 ⇒ 链分叉 ⇒ 校验必然报断）。
 
 **当前实现是「同进程直写」**：编排层与审计域同进程部署时，编排层通过
@@ -234,10 +234,10 @@ MaskResult masked = (sense != null)
 带上 `z_audit_event` 的**定义副本**（否则只部署编排层就没这张表 ⇒
 「打了水印却没留痕」）。
 
-> ⚠ **两份定义必须一致**（以 z-audit 为权威源）——
+> ⚠ **两份定义必须一致**（以 z-security-audit 为权威源）——
 > 对账脚本 `.workbuddy/check-audit-ddl-sync.py`（CI 判红）。
 >
-> ⚠ **分进程部署时编排层不得直写该表** ⇒ 走 HTTP 交给 z-audit 写。
+> ⚠ **分进程部署时编排层不得直写该表** ⇒ 走 HTTP 交给 z-security-audit 写。
 > 部署三模式见 **#23**。
 
 ## 🎯 内置场景策略（5 个）
@@ -317,8 +317,8 @@ z-security/
 > **编排引擎装配只有一处**：本仓 starter **自足带走本域数据源**
 > （引擎侧存储要构造器注入 Mapper，Mapper 没有 sqlSessionFactory 就是空的
 > ⇒ 数据源必须与引擎装配同生共死）。**starter 直接依赖四个能力仓的 `-core` 而非它们的
-> starter** —— 本域数据源的双包 `@MapperScan` 要把 z-audit Mapper 绑到本域
-> sqlSessionFactory（同库同表单写者口径），依赖 z-audit-starter 会引发同一个 Mapper 包
+> starter** —— 本域数据源的双包 `@MapperScan` 要把 z-security-audit Mapper 绑到本域
+> sqlSessionFactory（同库同表单写者口径），依赖 z-security-audit-starter 会引发同一个 Mapper 包
 > 被两个数据源二次 `@MapperScan` 的冲突。
 
 ## 🧪 测试
@@ -395,7 +395,7 @@ Spring 侧有容错；本仓 web 的 imports 曾有真实斜杠笔误且管控�
 | **★★ 编排层审计只算链不落库** | `new AuditService()` 无 Sink ⇒ 编排层的安全事件**一条都没进台账** ⇒ 「打了水印却没留痕」 | 挂 `PersistentAuditStore` 落库；并把 `z_audit_event` 加进本域 `init.sql`（否则只部署本域就缺表） |
 | **编排层漏挂水印溯源出口** | `embedTraced` 每次标「未配置溯源台账出口」⇒ WM 行**永远缺位** | `LocalAuditTraceAdapter` 把 `WatermarkTrace` 转 `AuditEvent` 交给**同一个** `AuditService`（共享链尾 ⇒ 链不分叉） |
 | **幂等命中被误报成「落库失败」** | 出口 `accept()` 返回 false 时不告诉你是「已在库里」还是「写失败」 ⇒ 重复提交会误报合规缺口 | 回查台账判「是否已在」；已在 ⇒ 算成功（**留痕在**），不在 ⇒ 如实报缺口 |
-| **`z_audit_event` DDL 两份会漂移** | 本域 `init.sql` 带了表定义副本 ⇒ 改了 z-audit 那边不同步 ⇒ 一边能跑一边炸，**且不会有测试变红** | 对账脚本 `.workbuddy/check-audit-ddl-sync.py`（CI 判红） |
+| **`z_audit_event` DDL 两份会漂移** | 本域 `init.sql` 带了表定义副本 ⇒ 改了 z-security-audit 那边不同步 ⇒ 一边能跑一边炸，**且不会有测试变红** | 对账脚本 `.workbuddy/check-audit-ddl-sync.py`（CI 判红） |
 
 ## 文档目录
 
@@ -424,7 +424,7 @@ Spring 侧有容错；本仓 web 的 imports 曾有真实斜杠笔误且管控�
 | [z-agent](https://github.com/z-opc-foundation/z-agent) | 云端 Agent 平台的库与 starter——ReAct/Plan 实现 + 注册中心 + REST 网关 + 只读控制面 |
 | [z-agent-kernel](https://github.com/z-opc-foundation/z-agent-kernel) | Agent 框架基座——消息/工具/记忆/provider/会话 SPI + 轻量默认实现（纯 POJO 无 Spring） |
 | [z-asset](https://github.com/z-opc-foundation/z-asset) | 企业资产台账——实物设备全生命周期 + 域名/证书/许可到期提醒 |
-| [z-audit](https://github.com/z-opc-foundation/z-audit) | 审计与合规留痕——事件模型 + 哈希链 + 事件出口 SPI + 留存期策略 |
+| [z-security-audit](https://github.com/z-opc-foundation/z-security-audit) | 审计与合规留痕——事件模型 + 哈希链 + 事件出口 SPI + 留存期策略 |
 | [z-biz](https://github.com/z-opc-foundation/z-biz) | 商务外壳域——客户/合同/票据/对账四聚合 |
 | [z-biz-erp](https://github.com/z-opc-foundation/z-biz-erp) | 进销存 ERP——商品/客商/采购/销售/库存流水/应收应付核销（z-biz 业务线） |
 | [z-biz-security](https://github.com/z-opc-foundation/z-biz-security) | 业务数据安全防护入口——场景化策略注册 + 安全线四段流水线对外编排 |
@@ -450,7 +450,7 @@ Spring 侧有容错；本仓 web 的 imports 曾有真实斜杠笔误且管控�
 | [z-llm-agent](https://github.com/z-opc-foundation/z-llm-agent) | CLI Agent 服务化——把本机 CLI agent（CC/Hermes/Qoder 等）暴露成 OpenAI 兼容对话 API |
 | [z-llm-gateway](https://github.com/z-opc-foundation/z-llm-gateway) | LLM 网关——OpenAI/Anthropic 双协议面 + 多 vendor 凭据池、限流与 token 记账 |
 | [z-llm-msghub](https://github.com/z-opc-foundation/z-llm-msghub) | msgHub 中心消息路由——WebSocket 中心枢纽 + Agent 侧客户端 SDK |
-| [z-mask](https://github.com/z-opc-foundation/z-mask) | 脱敏与遮蔽引擎——按敏感命中位置遮蔽，策略即数据 |
+| [z-security-mask](https://github.com/z-opc-foundation/z-security-mask) | 脱敏与遮蔽引擎——按敏感命中位置遮蔽，策略即数据 |
 | [z-mcp](https://github.com/z-opc-foundation/z-mcp) | MCP 服务端 + 上游聚合网关——Java 8 手写协议层，Spring Boot 自动装配 |
 | [z-meta](https://github.com/z-opc-foundation/z-meta) | 元数据管理平台——租户/应用/接口清单登记 + @BizModel 业务模型采集 |
 | [z-mill](https://github.com/z-opc-foundation/z-mill) | 资料磨坊——全格式文档转 Markdown/JSON/纯文本/HTML（对标 MinerU） |

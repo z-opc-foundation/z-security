@@ -1,17 +1,17 @@
 package com.zifang.z.security.core.service;
 
-import com.zifang.z.audit.core.domain.AuditAction;
-import com.zifang.z.audit.core.domain.AuditEvent;
-import com.zifang.z.audit.core.domain.AuditResult;
-import com.zifang.z.audit.core.service.AuditService;
+import com.zifang.z.security.audit.core.domain.AuditAction;
+import com.zifang.z.security.audit.core.domain.AuditEvent;
+import com.zifang.z.security.audit.core.domain.AuditResult;
+import com.zifang.z.security.audit.core.service.AuditService;
 import com.zifang.z.security.core.domain.SecurityPolicy;
 import com.zifang.z.security.core.domain.SecurityResult;
 import com.zifang.z.security.core.domain.SecurityStage;
 import com.zifang.z.security.core.strategy.SecurityFacts;
 import com.zifang.z.security.core.strategy.SecurityStrategyService;
 import com.zifang.z.security.core.strategy.StrategyDecisionView;
-import com.zifang.z.mask.core.service.MaskResult;
-import com.zifang.z.mask.core.service.MaskService;
+import com.zifang.z.security.mask.core.service.MaskResult;
+import com.zifang.z.security.mask.core.service.MaskService;
 import com.zifang.z.security.sense.core.domain.SenseResult;
 import com.zifang.z.security.sense.core.domain.SensitiveLevel;
 import com.zifang.z.security.sense.core.service.SenseService;
@@ -36,7 +36,7 @@ import com.zifang.z.security.watermark.core.support.WatermarkTraceIds;
  * </pre>
  *
  * <p><b>★ 编排层只识别一次（M2 落地）</b>：SENSE 阶段跑一次识别拿到分级做<b>拦截判定</b>，
- * MASK 阶段把**同一份命中列表**交给 z-mask 的「按命中脱敏」重载 ⇒ **全文只扫一遍**。
+ * MASK 阶段把**同一份命中列表**交给 z-security-mask 的「按命中脱敏」重载 ⇒ **全文只扫一遍**。
  *
  * <p><b>为什么必须只识别一次</b>：M1 口径下 MASK 阶段会再跑一次识别，
  * 看似「口径一致、无害」，实则有两个真问题：
@@ -47,7 +47,7 @@ import com.zifang.z.security.watermark.core.support.WatermarkTraceIds;
  *       ⇒ 「判了不拦，却按另一套规则脱了」⇒ 口径失真。</li>
  * </ol>
  * 改法：MASK 阶段走 {@code maskService.mask(text, senseResult)} 重载，
- * **不重扫**。命中列表契约破坏（文本长度对不上）时 z-mask 会**退回自识别**兜底。
+ * **不重扫**。命中列表契约破坏（文本长度对不上）时 z-security-mask 会**退回自识别**兜底。
  *
  * <p><b>各段失败不拖垮整条链</b>：单段异常 ⇒ 该段降级（脱敏失败 ⇒ 原样返回；
  * 水印失败 ⇒ 不加水印；审计失败 ⇒ 忽略），但**拦截判定永远先做**——

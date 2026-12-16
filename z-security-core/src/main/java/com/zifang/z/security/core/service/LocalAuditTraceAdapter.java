@@ -1,11 +1,11 @@
 package com.zifang.z.security.core.service;
 
-import com.zifang.z.audit.core.domain.AuditAction;
-import com.zifang.z.audit.core.domain.AuditEvent;
-import com.zifang.z.audit.core.domain.AuditResult;
-import com.zifang.z.audit.core.domain.AuditTraceResult;
-import com.zifang.z.audit.core.service.AuditService;
-import com.zifang.z.audit.core.service.AuditTraceService;
+import com.zifang.z.security.audit.core.domain.AuditAction;
+import com.zifang.z.security.audit.core.domain.AuditEvent;
+import com.zifang.z.security.audit.core.domain.AuditResult;
+import com.zifang.z.security.audit.core.domain.AuditTraceResult;
+import com.zifang.z.security.audit.core.service.AuditService;
+import com.zifang.z.security.audit.core.service.AuditTraceService;
 import com.zifang.z.security.watermark.core.domain.WatermarkTrace;
 import com.zifang.z.security.watermark.core.spi.WatermarkTraceQuery;
 import com.zifang.z.security.watermark.core.spi.WatermarkTraceRecorder;
@@ -23,7 +23,7 @@ import java.util.List;
  *       「这次安全处理发生过，脱敏了几处，命中没命中」。</li>
  * </ol>
  * 早先实现里，编排层只写第 2 条；第 1 条依赖水印域的出口 ——
- * 但水印域是**独立服务**（走 HTTP 交给 z-audit 写）⇒
+ * 但水印域是**独立服务**（走 HTTP 交给 z-security-audit 写）⇒
  * 编排层若不自己写，第 1 条在「编排层与审计域同进程部署」下就<b>永远缺位</b>，
  * 而 {@code embedTraced} 只会标一句「未配置溯源台账出口」⇒
  * <b>打了水印却没留痕，且没人知道</b>。
@@ -32,9 +32,9 @@ import java.util.List;
  * 转成审计域的 {@link AuditEvent}，交给**同一个** {@link AuditService} 写 ——
  * 于是两条行共享同一条哈希链的链尾 ⇒ 链不分叉。
  *
- * <p><b>★ 单写者口径</b>：{@code z_audit_event} 表的**唯一权威写者是 z-audit 服务**。
+ * <p><b>★ 单写者口径</b>：{@code z_audit_event} 表的**唯一权威写者是 z-security-audit 服务**。
  * 本适配器直写同一张表，适用于「<b>编排层与审计域同进程部署</b>」；
- * 若两者分进程部署，编排层必须改走 HTTP 交给 z-audit 写
+ * 若两者分进程部署，编排层必须改走 HTTP 交给 z-security-audit 写
  * （否则两个进程各持链尾 ⇒ 两条链分叉 ⇒ 链校验必然报断）。
  *
  * <p><b>幂等</b>：事件 ID 固定 {@code WM:<traceId>} ⇒ 同一追踪码重放只留一条。

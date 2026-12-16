@@ -33,7 +33,7 @@ public class SecurityPolicy {
     private WatermarkType watermarkType = WatermarkType.VISIBLE_TEXT;
     /** 拦截阈值（命中级别 ≥ 该值 ⇒ 拦下不让出域）。 */
     private String blockThreshold = "L4";
-    /** 脱敏策略集 ID（跑 MASK 阶段时用；对应 z-mask 的策略集）。 */
+    /** 脱敏策略集 ID（跑 MASK 阶段时用；对应 z-security-mask 的策略集）。 */
     private String maskPolicySetId;
     /** 是否启用。 */
     private boolean enabled = true;

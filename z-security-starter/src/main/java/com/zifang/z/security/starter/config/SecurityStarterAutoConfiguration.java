@@ -1,9 +1,9 @@
 package com.zifang.z.security.starter.config;
 
-import com.zifang.z.audit.core.mapper.AuditEventMapper;
-import com.zifang.z.audit.core.service.AuditService;
-import com.zifang.z.audit.core.service.AuditTraceService;
-import com.zifang.z.audit.core.service.PersistentAuditStore;
+import com.zifang.z.security.audit.core.mapper.AuditEventMapper;
+import com.zifang.z.security.audit.core.service.AuditService;
+import com.zifang.z.security.audit.core.service.AuditTraceService;
+import com.zifang.z.security.audit.core.service.PersistentAuditStore;
 import com.zifang.z.security.core.mapper.SecurityPolicyMapper;
 import com.zifang.z.security.core.service.LocalAuditTraceAdapter;
 import com.zifang.z.security.core.service.PersistentPolicyStore;
@@ -13,8 +13,8 @@ import com.zifang.z.security.core.service.SecurityPipeline;
 import com.zifang.z.security.core.service.SecurityPolicyRegistry;
 import com.zifang.z.security.core.strategy.SecurityStrategyService;
 import com.zifang.z.security.core.support.BuiltinSecurityPolicies;
-import com.zifang.z.mask.core.service.MaskService;
-import com.zifang.z.mask.core.support.DefaultPolicies;
+import com.zifang.z.security.mask.core.service.MaskService;
+import com.zifang.z.security.mask.core.support.DefaultPolicies;
 import com.zifang.z.security.sense.core.service.SenseService;
 import com.zifang.z.security.watermark.core.service.WatermarkService;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -30,19 +30,19 @@ import org.springframework.context.annotation.Import;
  * 引擎侧存储要构造器注入 Mapper，Mapper 没有 sqlSessionFactory 就是空的
  * ⇒ 数据源必须与引擎装配同生共死。
  *
- * <p><b>为什么不依赖 z-audit-starter / z-security-sense-starter 等四个 starter</b>：
- * 本域数据源的 {@code @MapperScan} 要把 {@code com.zifang.z.audit.core.mapper}
- * 绑到**本域** sqlSessionFactory 上（与 z-audit 同库同表的单写者口径）；
- * 若再依赖 z-audit-starter，它自带的 {@code AuditModuleDataSource} 会对同一个 Mapper 包
+ * <p><b>为什么不依赖 z-security-audit-starter / z-security-sense-starter 等四个 starter</b>：
+ * 本域数据源的 {@code @MapperScan} 要把 {@code com.zifang.z.security.audit.core.mapper}
+ * 绑到**本域** sqlSessionFactory 上（与 z-security-audit 同库同表的单写者口径）；
+ * 若再依赖 z-security-audit-starter，它自带的 {@code AuditModuleDataSource} 会对同一个 Mapper 包
  * 二次 {@code @MapperScan}（绑另一个 factory）⇒ 双扫描冲突。故编排层直接依赖四个
  * <b>core</b>，自带全套引擎装配。
  *
  * <p>装配口径（四段流水线）：
  * <pre>
  *   z-security-sense-core     → SenseService   （识别）
- *   z-mask-core      → MaskService    （脱敏）
+ *   z-security-mask-core      → MaskService    （脱敏）
  *   z-security-watermark-core → WatermarkService（水印，挂溯源台账出口）
- *   z-audit-core     → AuditService   （审计，落库）
+ *   z-security-audit-core     → AuditService   （审计，落库）
  * </pre>
  * 全部 {@code @ConditionalOnMissingBean} ⇒ 宿主自己装配了同类型 bean 时本仓让位。
  *
@@ -112,9 +112,9 @@ public class SecurityStarterAutoConfiguration {
      * —— **只算链不投递** ⇒ 编排层产生的安全事件**一条都没进台账**。
      * 结果是：盲水印里明明有追踪码，但拿去反查台账**永远是空的** ⇒ 溯源闭环是断的。
      *
-     * <p><b>⚠️ 单写者口径</b>：{@code z_audit_event} 表的唯一权威写者是 z-audit 服务。
+     * <p><b>⚠️ 单写者口径</b>：{@code z_audit_event} 表的唯一权威写者是 z-security-audit 服务。
      * 本域直写同一张表适用于「编排层与审计域同进程部署」；
-     * 若两者分进程部署，本域必须改走 HTTP 交给 z-audit 写（否则两条链分叉）。
+     * 若两者分进程部署，本域必须改走 HTTP 交给 z-security-audit 写（否则两条链分叉）。
      *
      * @param mapper 审计事件 Mapper
      * @return 落库存储

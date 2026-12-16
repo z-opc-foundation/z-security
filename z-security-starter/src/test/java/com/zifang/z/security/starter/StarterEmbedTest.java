@@ -1,10 +1,10 @@
 package com.zifang.z.security.starter;
 
 import com.example.embedhost.StarterHostTestApplication;
-import com.zifang.z.audit.core.domain.AuditEvent;
-import com.zifang.z.audit.core.domain.AuditTraceResult;
-import com.zifang.z.audit.core.service.AuditService;
-import com.zifang.z.audit.core.service.AuditTraceService;
+import com.zifang.z.security.audit.core.domain.AuditEvent;
+import com.zifang.z.security.audit.core.domain.AuditTraceResult;
+import com.zifang.z.security.audit.core.service.AuditService;
+import com.zifang.z.security.audit.core.service.AuditTraceService;
 import com.zifang.z.security.core.domain.SecurityPolicy;
 import com.zifang.z.security.core.domain.SecurityResult;
 import com.zifang.z.security.core.service.PolicyLedgerService;
@@ -96,7 +96,7 @@ class StarterEmbedTest {
                 "★ 脱敏后不得含身份证原文，实际输出：" + result.getContent());
 
         // ② 编排层直写审计台账：记一条带追踪码的事件 ⇒ 反查必须到
-        //（验的是本域数据源把 z-audit Mapper 绑上本域 sqlSessionFactory 的通路）。
+        //（验的是本域数据源把 z-security-audit Mapper 绑上本域 sqlSessionFactory 的通路）。
         AuditEvent event = new AuditEvent();
         event.setTraceId("trace-abc-123");
         event.setOperatorId("op-001");

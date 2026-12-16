@@ -18,7 +18,7 @@
 ```
 
 边界一句话：**只做编排与拦截判定，不自己实现四个引擎的算法**——
-识别在 z-security-sense、遮蔽在 z-mask、水印在 z-security-watermark、留痕在 z-audit。
+识别在 z-security-sense、遮蔽在 z-security-mask、水印在 z-security-watermark、留痕在 z-security-audit。
 
 ## 2. 模块与依赖方向
 
@@ -43,8 +43,8 @@ z-security/
 三条结构约束：
 
 1. **只依赖四个仓的 `-core`**（starter 也是），不把任何仓的 web / starter 拖进本 JVM ——
-   编排层与引擎同进程，无 RPC 依赖；本域数据源的双包 `@MapperScan` 要把 z-audit Mapper
-   绑到本域 sqlSessionFactory（同库同表单写者口径），依赖 z-audit-starter 会引发双扫描冲突；
+   编排层与引擎同进程，无 RPC 依赖；本域数据源的双包 `@MapperScan` 要把 z-security-audit Mapper
+   绑到本域 sqlSessionFactory（同库同表单写者口径），依赖 z-security-audit-starter 会引发双扫描冲突；
 2. **注册表是运行期唯一判定入口**，台账是**持久化唯一权威源**，两者靠 `replaceAll` 原子衔接；
 3. 本仓是 **L1 业务编排仓**：`groupId=com.zifang`、`maven.deploy.skip=true`，**不发 Central**（同 z-biz）。
 
@@ -72,14 +72,14 @@ z-security/
 | 边界 | 影响 | 后续 |
 |---|---|---|
 | 识别失败 ⇒ 不拦 | 识别引擎挂掉等于防护失效 | 生产应配「识别不可用 ⇒ fail-close」开关 |
-| 盲水印不带操作人/单号 | 只能反查追踪码 | 靠 traceId 回查 z-audit 台账 |
+| 盲水印不带操作人/单号 | 只能反查追踪码 | 靠 traceId 回查 z-security-audit 台账 |
 | 策略表只有 `z_security_policy` 一张 | 台账不含审批流 | 审批 M3 |
 
 ## 5. 相关文档
 
 - DDL：[`_doc/002_deploy/init.sql`](_doc/002_deploy/init.sql)（幂等）
 - 复跑与实测读数：[`_doc/005_testing/001_验收复跑.md`](_doc/005_testing/001_验收复跑.md)
-- 四段引擎口径：z-security-sense / z-mask / z-security-watermark / z-audit 各自 `_doc/001_arch/00-overview.md`
+- 四段引擎口径：z-security-sense / z-security-mask / z-security-watermark / z-security-audit 各自 `_doc/001_arch/00-overview.md`
 - 细节权威位置：[README](../../README.md)
 
 

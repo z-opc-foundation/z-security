@@ -1,13 +1,13 @@
 package com.zifang.z.security.core;
 
-import com.zifang.z.audit.core.service.AuditService;
-import com.zifang.z.audit.core.support.InMemoryAuditStore;
+import com.zifang.z.security.audit.core.service.AuditService;
+import com.zifang.z.security.audit.core.support.InMemoryAuditStore;
 import com.zifang.z.security.core.domain.SecurityPolicy;
 import com.zifang.z.security.core.domain.SecurityResult;
 import com.zifang.z.security.core.domain.SecurityStage;
 import com.zifang.z.security.core.service.SecurityPipeline;
-import com.zifang.z.mask.core.service.MaskService;
-import com.zifang.z.mask.core.support.DefaultPolicies;
+import com.zifang.z.security.mask.core.service.MaskService;
+import com.zifang.z.security.mask.core.support.DefaultPolicies;
 import com.zifang.z.security.sense.core.domain.SenseResult;
 import com.zifang.z.security.sense.core.spi.SensitiveDetector;
 import com.zifang.z.security.sense.core.service.SenseService;

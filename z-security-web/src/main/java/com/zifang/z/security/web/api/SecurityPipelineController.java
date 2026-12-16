@@ -1,7 +1,7 @@
 package com.zifang.z.security.web.api;
 
-import com.zifang.z.audit.core.domain.AuditTraceResult;
-import com.zifang.z.audit.core.service.AuditTraceService;
+import com.zifang.z.security.audit.core.domain.AuditTraceResult;
+import com.zifang.z.security.audit.core.service.AuditTraceService;
 import com.zifang.z.meta.api.annotation.BizApi;
 import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizParam;
