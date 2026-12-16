@@ -1,9 +1,7 @@
 package com.zifang.z.security.starter.config;
 
-import com.zifang.z.security.audit.core.mapper.AuditEventMapper;
 import com.zifang.z.security.audit.core.service.AuditService;
 import com.zifang.z.security.audit.core.service.AuditTraceService;
-import com.zifang.z.security.audit.core.service.PersistentAuditStore;
 import com.zifang.z.security.core.mapper.SecurityPolicyMapper;
 import com.zifang.z.security.core.service.LocalAuditTraceAdapter;
 import com.zifang.z.security.core.service.PersistentPolicyStore;
@@ -14,7 +12,6 @@ import com.zifang.z.security.core.service.SecurityPolicyRegistry;
 import com.zifang.z.security.core.strategy.SecurityStrategyService;
 import com.zifang.z.security.core.support.BuiltinSecurityPolicies;
 import com.zifang.z.security.mask.core.service.MaskService;
-import com.zifang.z.security.mask.core.support.DefaultPolicies;
 import com.zifang.z.security.sense.core.service.SenseService;
 import com.zifang.z.security.watermark.core.service.WatermarkService;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -25,18 +22,17 @@ import org.springframework.context.annotation.Import;
 /**
  * z-security <b>编排引擎装配</b>（M2 #23 —— 引擎装配只有一处，在 starter，不在 web）。
  *
- * <p>本仓 starter 与三个能力仓不同：<b>自足带走本域数据源</b>
- * （{@link SecurityModuleDataSource}，含双包 {@code @MapperScan}）：
- * 引擎侧存储要构造器注入 Mapper，Mapper 没有 sqlSessionFactory 就是空的
- * ⇒ 数据源必须与引擎装配同生共死。
- *
- * <p><b>与四引擎自动装配的关系（引入 -web 后）</b>：依赖四个能力仓的 {@code -web} 完整模块
- * （传递带其 starter/core）。本域数据源的 {@code @MapperScan} 要把
- * {@code com.zifang.z.security.audit.core.mapper} 绑到**本域** sqlSessionFactory 上
- * （与 z-security-audit 同库同表的单写者口径）；四引擎的 {@code *StarterAutoConfiguration} 与
- * {@code *ModuleDataSource} 已加 {@code @AutoConfigureAfter(SecurityStarterAutoConfiguration)}
- * + {@code @ConditionalOnMissingBean(SecurityModuleDataSource)} 让位护栏 ⇒ 本仓统一装配在场时
- * 引擎自带装配退场，不会出现同一 Mapper 包被二次 {@code @MapperScan}。
+ * <p><b>依赖引入 {@code -web} 后的装配分工</b>：
+ * 四个能力仓的 {@code -web} 模块各自带着自己的引擎自动装配与数据源工厂
+ * （各 {@code *StarterAutoConfiguration} 提供 {@code SenseService} / {@code MaskService} /
+ * {@code WatermarkService} / {@code AuditService} 等引擎 bean；各 {@code *ModuleDataSource}
+ * 管自己的 Mapper 包与 sqlSessionFactory，配置键
+ * {@code z.base.db.security-sense|mask|watermark|audit.*}）。
+ * 本仓 starter 只装配**编排层自己的东西**：策略注册表 / 策略台账（{@link SecurityModuleDataSource}
+ * 只扫 {@code com.zifang.z.security.core.mapper}）/ 流水线 / 策略决策 / 数据计算，
+ * 外加一个 {@link LocalAuditTraceAdapter} 桥接 bean（水印 starter 通过
+ * {@code ObjectProvider<WatermarkTraceRecorder/Query>} 自动挂上 ⇒ 水印溯源行 {@code WM:}
+ * 与编排处理行 {@code SEC:} 走同一个 {@code AuditService}，共享链尾）。
  *
  * <p>装配口径（四段流水线）：
  * <pre>
@@ -45,7 +41,6 @@ import org.springframework.context.annotation.Import;
  *   z-security-watermark-web → WatermarkService（水印，挂溯源台账出口）
  *   z-security-audit-web     → AuditService   （审计，落库）
  * </pre>
- * 全部 {@code @ConditionalOnMissingBean} ⇒ 宿主自己装配了同类型 bean 时本仓让位。
  *
  * <p>⚠️ 本装配**不扫描**包树（无 {@code @ComponentScan}）—— 跨域交互按组织口径走 HTTP 边界，
  * 不把别人的 jar 拖进本仓上下文。
@@ -57,99 +52,22 @@ import org.springframework.context.annotation.Import;
 public class SecurityStarterAutoConfiguration {
 
     /**
-     * 敏感识别服务。
+     * 溯源台账适配器桥接（水印溯源 SPI ⇄ 审计台账）。
      *
-     * @return 识别服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public SenseService senseService() {
-        return new SenseService();
-    }
-
-    /**
-     * 脱敏服务（默认策略集）。
-     *
-     * @param senseService 识别服务
-     * @return 脱敏服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public MaskService maskService(SenseService senseService) {
-        return new MaskService(senseService, DefaultPolicies.policies());
-    }
-
-    /**
-     * 水印服务（**挂上溯源台账出口** —— M2 #22）。
-     *
-     * <p>⚠️ 早先实现是 {@code new WatermarkService()} —— **没挂任何溯源出口** ⇒
-     * {@code embedTraced} 每次都标一句「未配置溯源台账出口」，
-     * 而编排层的 AUDIT 阶段又只写 {@code SEC:} 处理行 ⇒
-     * <b>「水印溯源行」永远缺位</b> ⇒ 打了水印却没留痕，而且没人知道。
-     *
-     * <p>修法：把 {@link LocalAuditTraceAdapter} 挂到 recorder + query 上 ⇒
-     * 水印行（{@code WM:}）与处理行（{@code SEC:}）走**同一个** {@link AuditService}
+     * <p>水印 starter 的 {@code WatermarkService} 通过 {@code ObjectProvider} 取
+     * {@code WatermarkTraceRecorder} / {@code WatermarkTraceQuery}，本 bean 同时实现两者 ⇒
+     * 水印行（{@code WM:}）与编排处理行（{@code SEC:}）走**同一个** {@link AuditService}
      * ⇒ 共享同一条哈希链的链尾 ⇒ 链不分叉。
      *
-     * @param auditService      审计门面
-     * @param auditTraceService 反查服务
-     * @return 水印服务
+     * @param auditService      审计门面（z-security-audit starter 提供）
+     * @param auditTraceService 反查服务（z-security-audit starter 提供）
+     * @return 溯源适配器
      */
     @Bean
     @ConditionalOnMissingBean
-    public WatermarkService watermarkService(AuditService auditService,
-                                             AuditTraceService auditTraceService) {
-        WatermarkService service = new WatermarkService();
-        LocalAuditTraceAdapter adapter = new LocalAuditTraceAdapter(auditService, auditTraceService);
-        service.setTraceRecorder(adapter);
-        service.setTraceQuery(adapter);
-        return service;
-    }
-
-    /**
-     * ★ 审计落库存储（M2 #22 —— 审计必须真的落库）。
-     *
-     * <p><b>⚠️ 为什么编排层要挂落库 Sink</b>：早先实现是 {@code new AuditService()}
-     * —— **只算链不投递** ⇒ 编排层产生的安全事件**一条都没进台账**。
-     * 结果是：盲水印里明明有追踪码，但拿去反查台账**永远是空的** ⇒ 溯源闭环是断的。
-     *
-     * <p><b>⚠️ 单写者口径</b>：{@code z_audit_event} 表的唯一权威写者是 z-security-audit 服务。
-     * 本域直写同一张表适用于「编排层与审计域同进程部署」；
-     * 若两者分进程部署，本域必须改走 HTTP 交给 z-security-audit 写（否则两条链分叉）。
-     *
-     * @param mapper 审计事件 Mapper
-     * @return 落库存储
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public PersistentAuditStore persistentAuditStore(AuditEventMapper mapper) {
-        return new PersistentAuditStore(mapper);
-    }
-
-    /**
-     * 审计服务（**落库版** —— 事件真的进台账，且可按追踪码反查）。
-     *
-     * @param store 落库存储（兼查询出口）
-     * @return 审计服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public AuditService auditService(PersistentAuditStore store) {
-        AuditService service = new AuditService(store);
-        service.setQuery(store);
-        return service;
-    }
-
-    /**
-     * ★ 溯源反查服务（M2 #22 —— 盲水印溯源的查询侧）。
-     *
-     * @param store 落库存储（兼查询出口）
-     * @return 反查服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public AuditTraceService auditTraceService(PersistentAuditStore store) {
-        return new AuditTraceService(store);
+    public LocalAuditTraceAdapter localAuditTraceAdapter(AuditService auditService,
+                                                         AuditTraceService auditTraceService) {
+        return new LocalAuditTraceAdapter(auditService, auditTraceService);
     }
 
     /**

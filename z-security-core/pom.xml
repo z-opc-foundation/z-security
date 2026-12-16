@@ -44,8 +44,7 @@
         </dependency>
 
         <!-- 安全域编排层：识别 → 脱敏 → 水印 → 审计 四段流水线各取一个能力仓的 -web 完整模块
-             （传递带上 core/starter；引擎装配仍由本仓 starter 统一提供，四引擎自带自动装配
-             遇到本仓 SecurityModuleDataSource 时自动让位）。 -->
+             （传递带上 core/starter；各引擎自带装配与各自数据源/sqlSessionFactory 工厂）。 -->
         <dependency>
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-security-sense-web</artifactId>

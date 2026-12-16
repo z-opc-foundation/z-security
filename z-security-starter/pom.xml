@@ -24,10 +24,9 @@
             <version>${project.version}</version>
         </dependency>
         <!-- 编排层引入四个能力仓的 -web 完整模块（传递带 starter/core）：
-             本域数据源的 @MapperScan 要把 z-security-audit Mapper 绑到本域 sqlSessionFactory 上
-             （同库同表单写者口径）；四引擎的 *StarterAutoConfiguration / *ModuleDataSource 已加
-             @AutoConfigureAfter(SecurityStarterAutoConfiguration) + @ConditionalOnMissingBean(SecurityModuleDataSource)
-             让位护栏 ⇒ 本仓统一装配在场时引擎自带装配退场，不会出现同一 Mapper 包被二次 @MapperScan。 -->
+             各 -web 自带引擎自动装配与各自数据源/sqlSessionFactory 工厂（配置键
+             z.base.db.security-sense|mask|watermark|audit.*）；本仓 starter 只装配编排层部分，
+             策略台账数据源只扫 security.core.mapper，审计 Mapper 由 z-security-audit 自己的工厂绑定。 -->
         <dependency>
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-security-sense-web</artifactId>

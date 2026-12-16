@@ -32,6 +32,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         webEnvironment = SpringBootTest.WebEnvironment.NONE,
         properties = {
                 "z.base.db.security.url=jdbc:h2:mem:zsec_starter_strategy;MODE=MySQL;DB_CLOSE_DELAY=-1",
+
+                "z.base.db.security-audit.url=jdbc:h2:mem:zsec_starter_strategy;MODE=MySQL;DB_CLOSE_DELAY=-1",
+
+
+                "z.base.db.security-audit.username=sa",
+
+
+                "z.base.db.security-audit.password=",
                 "z.base.db.security.username=sa",
                 "z.base.db.security.password="
         })

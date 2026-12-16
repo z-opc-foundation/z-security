@@ -19,18 +19,13 @@ import javax.sql.DataSource;
  * 缺省回落到 {@code z.base.db.default.*}。
  *
  * <p>{@code @MapperScan} 把 {@code com.zifang.z.security.core.mapper} 下的 Mapper 绑到**本域**的
- * {@code sqlSessionFactorySecurity} 上 —— 不跟别域共用 sqlSessionFactory，避免跨域 Mapper 互相污染。
+ * {@code sqlSessionFactorySecurity} 上 —— 只负责编排层自己的策略台账表（{@code z_security_policy}）。
  *
- * <p><b>★ M2 #22：同时扫 z-security-audit 的 Mapper</b> ——
- * 编排层要把自己产生的安全事件**落进审计台账**（否则审计只算链不留库，
- * 溯源反查永远查不到东西）。
- * ⚠️ <b>z-security-audit 的 Mapper 绑在**本域**的 sqlSessionFactory 上</b> ——
- * 本仓与 z-security-audit 共用同一个 {@code oc} 库、共用同一张 {@code z_audit_event} 表，
- * 绑同一个 factory 才有同一个数据源 ⇒ 落库落对地方。
- *
- * <p><b>⚠️ 单写者口径</b>：{@code z_audit_event} 表的**唯一权威写者是 z-security-audit 服务**。
- * 本域直写同一张表是**编排层与审计域同进程部署**的场景（编排层自带审计落库能力）；
- * 若两者**分进程**部署，编排层必须改走 HTTP 交给 z-security-audit 写（否则两条链分叉）。
+ * <p><b>审计表不归本域工厂</b>：{@code z_audit_event} 的 Mapper 绑定与数据源工厂由
+ * z-security-audit 自己的 {@code AuditModuleDataSource} 提供（配置键
+ * {@code z.base.db.security-audit.*}）—— 引入四引擎 {@code -web} 后各模块各用自己的
+ * sqlSessionFactory，编排层不再代管审计域数据源。同进程部署时同库（{@code oc}）、
+ * 同表（{@code z_audit_event}），审计事件仍由同一个 {@code AuditService} 落库，单写者口径不变。
  *
  * <p>开发 / 测试口径：显式给 {@code z.base.db.security.url}（JDBC URL）时走**直连模式**，
  * 不套 MySQL 键名模式 —— 本仓验收项（DDL 幂等、接口可路由）就靠它跑在本地 H2 上，
@@ -40,11 +35,7 @@ import javax.sql.DataSource;
  */
 @Configuration
 @MapperScan(
-        basePackages = {
-                "com.zifang.z.security.core.mapper",
-                // ★ M2 #22：审计事件 Mapper 也绑本域数据源（同一张 z_audit_event 表）。
-                "com.zifang.z.security.audit.core.mapper"
-        },
+        basePackages = "com.zifang.z.security.core.mapper",
         sqlSessionFactoryRef = "sqlSessionFactorySecurity"
 )
 public class SecurityModuleDataSource extends ModuleDataSourceTemplate {

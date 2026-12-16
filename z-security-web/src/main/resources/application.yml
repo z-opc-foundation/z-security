@@ -31,6 +31,32 @@ z:
         # driver-class-name: org.h2.Driver
         # username: sa
         # password:
+      # 四引擎 -web 各自的数据源工厂键（各模块 *ModuleDataSource 读自己的键；同库 oc 单写者口径）。
+      # 只有 security-audit 带真实表（z_audit_event）；sense/mask/watermark 当前无表，键保留对齐。
+      security-audit:
+        host: ${Z_SECURITY_AUDIT_DB_HOST:127.0.0.1}
+        port: ${Z_SECURITY_AUDIT_DB_PORT:3306}
+        database: ${Z_SECURITY_AUDIT_DB_NAME:oc}
+        username: ${Z_SECURITY_AUDIT_DB_USERNAME:}
+        password: ${Z_SECURITY_AUDIT_DB_PASSWORD:}
+      security-sense:
+        host: ${Z_SECURITY_SENSE_DB_HOST:127.0.0.1}
+        port: ${Z_SECURITY_SENSE_DB_PORT:3306}
+        database: ${Z_SECURITY_SENSE_DB_NAME:oc}
+        username: ${Z_SECURITY_SENSE_DB_USERNAME:}
+        password: ${Z_SECURITY_SENSE_DB_PASSWORD:}
+      security-mask:
+        host: ${Z_SECURITY_MASK_DB_HOST:127.0.0.1}
+        port: ${Z_SECURITY_MASK_DB_PORT:3306}
+        database: ${Z_SECURITY_MASK_DB_NAME:oc}
+        username: ${Z_SECURITY_MASK_DB_USERNAME:}
+        password: ${Z_SECURITY_MASK_DB_PASSWORD:}
+      security-watermark:
+        host: ${Z_SECURITY_WATERMARK_DB_HOST:127.0.0.1}
+        port: ${Z_SECURITY_WATERMARK_DB_PORT:3306}
+        database: ${Z_SECURITY_WATERMARK_DB_NAME:oc}
+        username: ${Z_SECURITY_WATERMARK_DB_USERNAME:}
+        password: ${Z_SECURITY_WATERMARK_DB_PASSWORD:}
 
 mybatis-plus:
   configuration:
