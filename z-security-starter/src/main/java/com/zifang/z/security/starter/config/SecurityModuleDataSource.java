@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-import org.springframework.util.StringUtils;
 
 import javax.sql.DataSource;
 
@@ -27,7 +26,8 @@ import javax.sql.DataSource;
  * sqlSessionFactory，编排层不再代管审计域数据源。同进程部署时同库（{@code oc}）、
  * 同表（{@code z_audit_event}），审计事件仍由同一个 {@code AuditService} 落库，单写者口径不变。
  *
- * <p>开发 / 测试口径：显式给 {@code z.base.db.security.url}（JDBC URL）时走**直连模式**，
+ * <p>开发 / 测试口径：显式给 {@code z.base.db.security.url}（或 {@code z.base.db.security.jdbc-url}，JDBC URL）时由模板走**直连模式**
+ * （原样用该 URL，不拼 MySQL 串；驱动/校验语句/连接池参数与 MySQL 模式共用），
  * 不套 MySQL 键名模式 —— 本仓验收项（DDL 幂等、接口可路由）就靠它跑在本地 H2 上，
  * **不连生产 RDS**。生产口径仍然是 {@code z.base.db.security.*} 键名模式。
  *
@@ -48,10 +48,6 @@ public class SecurityModuleDataSource extends ModuleDataSourceTemplate {
      */
     @Bean(name = "dataSourceSecurity")
     public DataSource dataSourceSecurity(Environment env) {
-        String url = env.getProperty("z.base.db.security.url");
-        if (StringUtils.hasText(url)) {
-            return buildDirectDataSource(env, "z.base.db.security", url.trim());
-        }
         return buildDataSource(env, "security");
     }
 
@@ -72,29 +68,4 @@ public class SecurityModuleDataSource extends ModuleDataSourceTemplate {
         return factoryBean.getObject();
     }
 
-    /**
-     * 直连模式数据源：显式 JDBC URL（开发 / 测试用；生产走 {@code z.base.db.security.*} 键名模式）。
-     *
-     * @param env    环境
-     * @param prefix 配置键前缀
-     * @param url    JDBC URL
-     * @return 数据源
-     */
-    static DataSource buildDirectDataSource(Environment env, String prefix, String url) {
-        com.alibaba.druid.pool.DruidDataSource dataSource = new com.alibaba.druid.pool.DruidDataSource();
-        dataSource.setUrl(url);
-        String username = env.getProperty(prefix + ".username");
-        if (StringUtils.hasText(username)) {
-            dataSource.setUsername(username.trim());
-        }
-        String password = env.getProperty(prefix + ".password");
-        if (password != null) {
-            dataSource.setPassword(password);
-        }
-        String driverClassName = env.getProperty(prefix + ".driver-class-name");
-        if (StringUtils.hasText(driverClassName)) {
-            dataSource.setDriverClassName(driverClassName.trim());
-        }
-        return dataSource;
-    }
 }
