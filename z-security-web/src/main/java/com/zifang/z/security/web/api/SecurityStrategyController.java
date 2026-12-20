@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.zifang.util.core.lang.NumberUtil;
 
 /**
  * 安全策略决策端点（z-util-strategy 联动面）。
@@ -179,9 +180,10 @@ public class SecurityStrategyController {
     }
 
     private static int toInt(Object value) {
-        if (value instanceof Number) {
-            return ((Number) value).intValue();
+        Integer parsed = NumberUtil.toIntOrNull(value);
+        if (parsed == null) {
+            throw new NumberFormatException(String.valueOf(value));
         }
-        return Integer.parseInt(String.valueOf(value).trim());
+        return parsed;
     }
 }

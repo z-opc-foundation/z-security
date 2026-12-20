@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.zifang.util.core.lang.NumberUtil;
 
 /**
  * 安全事件的数据计算（数据计算**交给 z-etl**，本类只做安全口径的输入归一与结果整形）。
@@ -180,20 +181,10 @@ public class SecurityInsightService {
     }
 
     private static long toLong(Object value) {
-        if (value instanceof Number) {
-            return ((Number) value).longValue();
-        }
-        if (value == null) {
-            return 0L;
-        }
-        try {
-            return Long.parseLong(String.valueOf(value).trim());
-        } catch (NumberFormatException e) {
-            return 0L;
-        }
+        return NumberUtil.toLong(value, 0L);
     }
 
     private static int toInt(Object value) {
-        return (int) toLong(value);
+        return (int) NumberUtil.toLong(value, 0L);
     }
 }
