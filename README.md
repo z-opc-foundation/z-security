@@ -333,9 +333,9 @@ mvn -f z-security-starter/pom.xml test    # 5 例（H2 真落库）
 mvn -f z-security-web/pom.xml test        # 28 例（H2 + 真 HTTP）
 ```
 
-> **CI**：push / PR 自动跑 GitHub Actions（`.github/workflows/ci.yml`：JDK 17 + `mvn -B -ntp verify`）。
-> 因四引擎 core **未发 Central**，CI 先检出四个兄弟仓装 `*-core` 再构建本仓
-> —— 需在本仓 Secrets 配 `Z_OPC_FOUNDATION_TOKEN`（classic，scope=repo），没配则 CI 红（基础设施缺口）。
+> **CI**：push / PR 自动跑 GitHub Actions（`.github/workflows/ci.yml`：JDK 17 + `mvn -B -ntp verify -Dz-util.version=1.2.19`）。
+> 因内部制品与四引擎均**未发 Central**，CI 先按固定提交从源码装 z-boot-parent / z-util / z-meta / z-ext / z-ctc / z-etl-core，
+> 再检出四个兄弟仓装 `*-web`，最后构建本仓 —— 组织各仓均已 public，无需 PAT / Secrets。
 
 **core 85 例**（21 + 5 + 26 + 9 + 9 + **15 策略联动**）：识别+脱敏、普通文本零改动、null 安全、禁用策略透传、
 拦截（≥ 阈值）、**阈值区分 L3/L4**、null 阈值永不拦、拦截不外泄原文、
