@@ -15,7 +15,7 @@
 |---|---|
 | 层 | **L1 业务编排仓**（`groupId=com.zifang`，内部件口径，同 z-biz） |
 | 坐标 | `com.zifang:z-security`，版本 `1.0.0` |
-| parent | `io.github.yuku123:z-boot-parent:1.2.2`（Java 17 / Spring Boot 3.3.13 火车） |
+| parent | `io.github.yuku123:z-boot-parent:1.2.6`（Java 17 / Spring Boot 3.3.13 火车） |
 | 包名 | `com.zifang.z.security.core.*` |
 | 依赖 | `z-security-sense-web` · `z-security-mask-web` · `z-security-watermark-web` · `z-security-audit-web`（**引入四引擎 `-web` 完整模块**：各引擎自带引擎装配与自己的数据源/`sqlSessionFactory` 工厂）· `z-util-strategy`（策略决策联动）· `z-etl-core`（数据计算联动） |
 | 端口 | 8098 |
