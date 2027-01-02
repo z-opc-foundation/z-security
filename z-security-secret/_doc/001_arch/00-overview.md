@@ -94,7 +94,7 @@ ScanReport（findings 全量含已忽略 + summary 计数 + gateVerdict）
 | 模块 | 位置 | 说明 |
 |---|---|---|
 | 管控面 `z-security-secret-web` | `z-security-secret-web/` | 独立 Spring Boot 进程（端口 8113）：`/api/secret/**` 只读 REST（health / rules / sample / scan / mask）+ actuator `health,info`；构造注入 starter 装配的 `SecretScanEngine` / `RuleCatalog` / `AllowlistPolicy` |
-| 前端 `z-security-secret-suit` | `_frontend/z-security-secret-suit/` | React 19 + antd 6 独立壳（dev 3063，proxy → 8113）：首页 / 凭据泄露工作台（规则库与样例概览 + 掩码扫描与准入闸）/ 登录 / 组件文档 |
+| 前端 `z-security-secret-suit` | `../_frontend/z-security-secret-suit/` | React 19 + antd 6 独立壳（dev 3063，proxy → 8113）：首页 / 凭据泄露工作台（规则库与样例概览 + 掩码扫描与准入闸）/ 登录 / 组件文档 |
 
 数据流：浏览器 → `/api/secret/rules`、`/api/secret/sample`、`POST /api/secret/scan` → `SecretApiController` → `SecretScanEngine` → 结论 / 掩码发现 / 已忽略清单（无持久化）。
 

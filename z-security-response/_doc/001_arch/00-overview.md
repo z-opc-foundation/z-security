@@ -64,7 +64,7 @@
 | `z-security-response-core` | 引擎内核 | 领域模型 + `ResponseEngine` + `UndoService` + `LocalActionExecutor` + `PlaybookLoader`（内置 `playbooks.yaml` 3 个剧本） |
 | `z-security-response-starter` | 自动装配 | `ResponseAutoConfiguration` 装配 `ActionExecutor`（`LocalActionExecutor`）/ `ApprovalGate`（`DENY_ALL`）/ `ResponseEngine` / `UndoService` |
 | `z-security-response-web` | 管控面 | 独立启动类 `ZSecurityResponseWebApplication` + `ResponseApiController`（`/api/response/**`）+ `ReadOnlyActionExecutor`；构造注入 starter 的 `ApprovalGate`，执行走核心 `ResponseEngine` 的只读模式（证据采集限临时目录、其余动作 `NOT_SUPPORTED`），不执行破坏性动作 |
-| `_frontend/z-security-response-suit` | 控制台前端 | React + antd + vite 独立壳：首页 / 处置工作台（剧本库 + 执行结果，真实调用 web 端点）/ 服务状态 / 组件文档；dev 端口 3054，代理 `/api`、`/actuator` 到 8104 |
+| `../_frontend/z-security-response-suit` | 控制台前端 | React + antd + vite 独立壳：首页 / 处置工作台（剧本库 + 执行结果，真实调用 web 端点）/ 服务状态 / 组件文档；dev 端口 3054，代理 `/api`、`/actuator` 到 8104 |
 
 数据流补一拍：
 

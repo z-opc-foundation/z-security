@@ -25,7 +25,7 @@
 | 包名 | `com.zifang.z.security.compliance.core.*` · `.starter.config` · `.web` · `.web.api` |
 | 模块 | `z-security-compliance-core` · `z-security-compliance-starter` · `z-security-compliance-web` |
 | 管控面端口 | `8115`（`Z_SECURITY_COMPLIANCE_SERVER_PORT` 可覆盖），actuator 仅暴露 `health,info` |
-| 前端壳 | `_frontend/z-security-compliance-suit/`（`@yuku123/z-security-compliance-suit`，vite dev 端口 `3065`，proxy → `8115`） |
+| 前端壳 | `../_frontend/z-security-compliance-suit/`（`@yuku123/z-security-compliance-suit`，vite dev 端口 `3065`，proxy → `8115`） |
 | 发版口径 | 发 Maven Central 口径具备（namespace `io.github.yuku123`、Apache-2.0、url/scm 指向 `github.com/z-opc-foundation/z-security-compliance`），**本轮不发制品** |
 | 素材来源 | l2 笔记 `z-biz-creator-l2-note-loc` → `006_大安全领域/100_安全合规与治理/002_等保2.0与ISO27001深度解析.md`（及 `001_安全合规与治理基础.md`） |
 
@@ -48,7 +48,7 @@
 | 自动装配（引擎 / 三报告器） | ✅ | `starter/ComplianceAutoConfiguration` |
 | 管控面 REST（`/api/compliance/**`） | ✅ | `web/api/ComplianceApiController` |
 | 内置样例（等保 16 项 / ISO 13 项 / 证据 19 条来自 6 个安全仓） | ✅ | `resources/compliance/samples/` |
-| 控制台（suit：框架与等级切换 + 四态统计 + 缺口表） | ✅ | `_frontend/z-security-compliance-suit/` |
+| 控制台（suit：框架与等级切换 + 四态统计 + 缺口表） | ✅ | `../_frontend/z-security-compliance-suit/` |
 
 ## 🔑 核心口径
 
@@ -149,19 +149,19 @@ mvn -pl z-security-compliance-web spring-boot:run      # http://localhost:8115/a
 
 ## 🖥 前端（suit）
 
-`_frontend/z-security-compliance-suit/` 是「安全合规治理台」控制台（独立运行壳，`private: true`，不发布 npm）。
+`../_frontend/z-security-compliance-suit/` 是「安全合规治理台」控制台（独立运行壳，`private: true`，不发布 npm）。
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-compliance-suit/` |
+| 路径 | `../_frontend/z-security-compliance-suit/` |
 | 包名 | `@yuku123/z-security-compliance-suit`（v0.1.0） |
 | 开发端口 | `3065`（proxy：`/api`、`/actuator` → `http://localhost:8115`） |
 | 页面与路由 | 首页 `/z-security-compliance/home` · 合规治理工作台 `/z-security-compliance/workbench` · 服务状态 `/z-security-compliance/status` · 登录 `/z-security-compliance/login` · 组件文档 `/z-security-compliance/docs`（菜单最后一项） |
 | 主题色 | `#6d28d9`；`appTitle=安全合规治理台`；`appShort=z-security-compliance` |
-| 说明文档 | `_frontend/z-security-compliance-suit/src/DOC.md`（七节：能力/导出面/API/页面/配置/限制/变更） |
+| 说明文档 | `../_frontend/z-security-compliance-suit/src/DOC.md`（七节：能力/导出面/API/页面/配置/限制/变更） |
 
 ```bash
-cd _frontend/z-security-compliance-suit
+cd ../_frontend/z-security-compliance-suit
 npm install          # .npmrc 已指向 npmmirror
 npm run dev          # http://localhost:3065/z-security-compliance/login
 npm run build        # 产出 dist/index.html
@@ -182,7 +182,7 @@ mvn clean test        # 51 例：core 35 + starter 7 + web 9
 ## 📚 文档
 
 - [`_doc/001_arch/00-overview.md`](_doc/001_arch/00-overview.md) —— 架构总览：定位、数据流、四态口径、边界
-- [`_frontend/z-security-compliance-suit/src/DOC.md`](_frontend/z-security-compliance-suit/src/DOC.md) —— 控制台组件文档（页面/API/配置/限制）
+- [`../_frontend/z-security-compliance-suit/src/DOC.md`](../_frontend/z-security-compliance-suit/src/DOC.md) —— 控制台组件文档（页面/API/配置/限制）
 
 ## 📖 素材出处
 

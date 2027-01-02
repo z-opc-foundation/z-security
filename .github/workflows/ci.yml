@@ -80,35 +80,6 @@ jobs:
           ref: 13c4d1613b284804a1bc6a2e39d4aa40c62fc574
           path: .bootstrap/z-etl
 
-      # 编排层依赖四个能力仓的 -core；四引擎本轮未发制品（Central 无坐标）⇒ 先检出兄弟仓装 -web
-      - name: Checkout sibling engine repos
-        uses: actions/checkout@v4
-        with:
-          path: .sibling/z-security-sense
-          repository: z-opc-foundation/z-security-sense
-          ref: 381d1d528aceb991e1621cf032b2363657f4d285
-
-      - name: Checkout z-security-mask
-        uses: actions/checkout@v4
-        with:
-          path: .sibling/z-security-mask
-          repository: z-opc-foundation/z-security-mask
-          ref: 483016291b1b5281e9906e7944f9709dbd5ab33e
-
-      - name: Checkout z-security-watermark
-        uses: actions/checkout@v4
-        with:
-          path: .sibling/z-security-watermark
-          repository: z-opc-foundation/z-security-watermark
-          ref: 766ca9502992be9d42a898abd83421e9f6555155
-
-      - name: Checkout z-security-audit
-        uses: actions/checkout@v4
-        with:
-          path: .sibling/z-security-audit
-          repository: z-opc-foundation/z-security-audit
-          ref: 213811cd0eda7d787ff86707bb58c558c497f6fc
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -129,15 +100,8 @@ jobs:
           mvn -B -ntp -DskipTests -Dz-meta.version=1.0.2 -f .bootstrap/z-boot/z-boot-starter/pom.xml -pl z-boot-datasource-starter,z-boot-web-starter -am install
           mvn -B -ntp -DskipTests -f .bootstrap/z-etl/pom.xml -pl z-etl-core -am install
 
-      # 装四个兄弟仓的 -web 模块（连同其依赖的 core/starter，-am）；-DskipTests 不跑兄弟仓测试 ——
-      # 四个仓各自的 CI 负责自己的测试，这里只解决坐标可得性。
-      - name: Install sibling engine web modules
-        run: |
-          set -e
-          for repo in z-security-sense z-security-mask z-security-watermark z-security-audit; do
-            echo "==== install $repo-web ===="
-            mvn -B -ntp -f ".sibling/$repo/pom.xml" -pl "$repo-web" -am install -DskipTests
-          done
+      # 19 个安全能力仓已收口为本仓 Maven 子模块（各自 -core/-starter/-web），
+      # 同处一个 reactor ⇒ 不再从外部兄弟仓检出或预装 -web，mvn verify 按依赖顺序统一构建。
 
       # z-etl-core 1.0.0 的 pom 编译期用 z-util 1.2.19（trimUpperCase/trimLowerCase），
       # 而父链下发 z-util.version=1.2.16 ⇒ 运行期覆盖到 1.2.19，避免 NoSuchMethodError。
@@ -152,3 +116,22 @@ jobs:
           path: '**/target/surefire-reports/'
           if-no-files-found: ignore
           retention-days: 14
+
+  frontend:
+    name: frontend conventions (node --test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Frontend conventions tests
+        run: |
+          set -euo pipefail
+          for dir in _frontend/*-suit; do
+            echo "==== test $dir ===="
+            (cd "$dir" && npm test)
+          done

@@ -118,14 +118,14 @@ BaselineReport report = engine.scanCurrentHost();
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-baseline-suit/` |
+| 路径 | `../_frontend/z-security-baseline-suit/` |
 | 包名 | `@yuku123/z-security-baseline-suit`（`private: true`，不发布 npm） |
 | 页面与路由 | 首页 `/z-security-baseline/home` · 基线工作台 `/z-security-baseline/workbench` · 服务状态 `/z-security-baseline/status` · 组件文档 `/z-security-baseline/docs` · 登录 `/z-security-baseline/login` |
-| 启动 | `cd _frontend/z-security-baseline-suit && npm install && npm run dev` |
+| 启动 | `cd ../_frontend/z-security-baseline-suit && npm install && npm run dev` |
 | 构建 | `npm run build`（产出 `dist/index.html`） |
 | dev 端口 | `3051`（proxy `/api`、`/actuator` → `http://localhost:8101`） |
 
-详细说明（导出面 / 端点 / 四态 / 配置 / 已知限制）见 `_frontend/z-security-baseline-suit/src/DOC.md`。
+详细说明（导出面 / 端点 / 四态 / 配置 / 已知限制）见 `../_frontend/z-security-baseline-suit/src/DOC.md`。
 
 ## 🧪 测试
 

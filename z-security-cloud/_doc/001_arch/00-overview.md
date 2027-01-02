@@ -79,7 +79,7 @@ cloud/samples/usage.yaml ─────┴─→ CloudSampleLoader ─→ Cloud
 | `z-security-cloud-core` | 领域模型 + 引擎 + 样例 + 三报告器 | 被 starter / web 依赖 |
 | `z-security-cloud-starter` | 自动装配 8 个 bean（CspmChecker / CiemAnalyzer / ExposureAnalyzer / CloudAuditor / CloudSampleLoader / 三报告器） | `CloudSecurityAutoConfiguration`，`META-INF/spring/...AutoConfiguration.imports` |
 | `z-security-cloud-web` | 管控面：`/api/cloud/**`（health / sample / audit / ciem/analyze） | `ZSecurityCloudWebApplication`，端口 `8114`（`Z_SECURITY_CLOUD_SERVER_PORT`），actuator 仅 `health,info` |
-| `_frontend/z-security-cloud-suit` | 控制台（云安全态势台）：首页 / 云安全态势工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3064`，proxy `/api`、`/actuator` → `http://localhost:8114`，主题色 `#1d4ed8` |
+| `../_frontend/z-security-cloud-suit` | 控制台（云安全态势台）：首页 / 云安全态势工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3064`，proxy `/api`、`/actuator` → `http://localhost:8114`，主题色 `#1d4ed8` |
 
 数据流（管控面）：浏览器 → `/api/cloud/sample`、`POST /api/cloud/audit`（或 `POST /api/cloud/ciem/analyze`）
 → `CloudApiController` → `CloudAuditor` → 视图 / 汇总 / Markdown 报告（**纯内存计算，无持久化、无外呼**）。
@@ -186,13 +186,13 @@ cloud/samples/usage.yaml ─────┴─→ CloudSampleLoader ─→ Cloud
 
 ## 七、suit 前端
 
-`_frontend/z-security-cloud-suit`（`@yuku123/z-security-cloud-suit`，private）：
+`../_frontend/z-security-cloud-suit`（`@yuku123/z-security-cloud-suit`，private）：
 
 - 端口 `3064`；proxy `/api`、`/actuator` → `http://localhost:8114`；主题色 `#1d4ed8`；
 - `appTitle`「云安全态势台」，`appShort` `z-security-cloud`，路由前缀 `/z-security-cloud`；
 - 页面：首页（`src/HomePage.jsx`）/ 云安全态势工作台（`src/pages/CloudWorkbench.jsx`）/ 服务状态（`StatusPage.jsx` + `Status.jsx`）/ 登录（`LoginPage.jsx`，mock，`VITE_MOCK_USER`/`VITE_MOCK_PASSWORD`）/ 组件文档（`src/pages/ComponentDoc.jsx`，菜单末项）；
 - 工作台内容：审计总览统计卡 → FAIL 发现表 → 暴露路径表（inferred）→ UNKNOWN 清单 → CIEM 权限治理（主体表 / 不可评估提示 / 最小权限剪裁建议）→ 折叠区（PASS 清单 / Markdown 报告）→ 内置样例（资源快照 / 调用记录）；
-- 构建：`npm install --no-audit --no-fund && npm run build` ⇒ `dist/index.html`（dist/node_modules 不入库）；`resolve.dedupe` 与 `build-tools/safe-vite-plugin.mjs` 保持。
+- 构建：`npm install --no-audit --no-fund && npm run build` ⇒ `dist/index.html`（dist/node_modules 不入库）；`resolve.dedupe` 与 `../build-tools/safe-vite-plugin.mjs` 保持。
 
 ## 八、已知限制
 

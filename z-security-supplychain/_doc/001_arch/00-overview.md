@@ -75,7 +75,7 @@ Artifact + 内容 + 期望摘要 + 公钥 ──→ ArtifactVerifier
 | 模块 | 位置 | 说明 |
 |---|---|---|
 | 管控面 `z-security-supplychain-web` | `z-security-supplychain-web/` | 独立 Spring Boot 进程（端口 8110）：`/api/supplychain/**` 只读 REST（health / sample / evaluate）+ actuator `health,info`；构造注入 starter 装配的 `SupplyChainEngine` / `VulnerabilityDb` / `LicensePolicy` / `AdmissionPolicy` |
-| 前端 `z-security-supplychain-suit` | `_frontend/z-security-supplychain-suit/` | React 19 + antd 6 独立壳（dev 3060，proxy → 8110）：首页 / 供应链准入工作台（样例概览 + SBOM 准入评估）/ 服务状态 / 组件文档 |
+| 前端 `z-security-supplychain-suit` | `../_frontend/z-security-supplychain-suit/` | React 19 + antd 6 独立壳（dev 3060，proxy → 8110）：首页 / 供应链准入工作台（样例概览 + SBOM 准入评估）/ 服务状态 / 组件文档 |
 
 数据流：浏览器 → `/api/supplychain/sample`、`/api/supplychain/evaluate` → `SupplychainApiController` → `SbomParser` + `SupplyChainEngine` → 结论 / 发现 / Markdown 报告（无持久化）。
 

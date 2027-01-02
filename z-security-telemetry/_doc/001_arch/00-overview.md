@@ -38,7 +38,7 @@ TelemetrySource × 5 ─→ TelemetryCollector ─→ EventDeduplicator ─→ T
 | `z-security-telemetry-core` | 事件模型 + 5 个遥测源 + 采集编排 + 去重 + NDJSON 导出 |
 | `z-security-telemetry-starter` | Spring Boot 自动装配（`TelemetryCollector` / 探测源 / `EventDeduplicator`） |
 | `z-security-telemetry-web` | 管控面：`/api/telemetry/**`（health / sources / collect），默认端口 8102，actuator 仅暴露 health,info |
-| `_frontend/z-security-telemetry-suit` | suit 前端壳（dev 端口 3052，proxy `/api`、`/actuator` → 8102）：首页 / 遥测工作台（遥测源 + 本机只读采集）/ 服务状态 / 组件文档 |
+| `../_frontend/z-security-telemetry-suit` | suit 前端壳（dev 端口 3052，proxy `/api`、`/actuator` → 8102）：首页 / 遥测工作台（遥测源 + 本机只读采集）/ 服务状态 / 组件文档 |
 
 ## 三、事件模型
 

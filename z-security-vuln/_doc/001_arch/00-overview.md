@@ -54,7 +54,7 @@ finding 样例 findings.yaml ───────────┘               
 | `z-security-vuln-core` | 领域模型 + 引擎（状态机 / SLA / 风险分 / 评估 / 报告器） | 被 starter / web 依赖 |
 | `z-security-vuln-starter` | 自动装配引擎 bean + 内置 SLA/目录（宿主嵌入用） | `VulnAutoConfiguration` |
 | `z-security-vuln-web` | 管控面：`/api/vuln/**`（health / sample / evaluate / transition） | `ZSecurityVulnWebApplication`，端口 `8111`，actuator 仅 `health,info` |
-| `_frontend/z-security-vuln-suit` | 控制台（脆弱性管理台）：首页 / 脆弱性工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3061`，proxy `/api`、`/actuator` → `http://localhost:8111` |
+| `../_frontend/z-security-vuln-suit` | 控制台（脆弱性管理台）：首页 / 脆弱性工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3061`，proxy `/api`、`/actuator` → `http://localhost:8111` |
 
 数据流（管控面）：浏览器 → `/api/vuln/sample`、`/api/vuln/evaluate`（或 `/api/vuln/transition`）
 → `VulnApiController` → `VulnerabilityEngine` → 视图 / 汇总 / Markdown 报告（**进程内内存态，无持久化**）。

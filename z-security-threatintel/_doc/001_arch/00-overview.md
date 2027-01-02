@@ -39,7 +39,7 @@
 | `z-security-threatintel-core` | 领域模型（Ioc / IocMatch / AttackTechnique / HuntQuery / HuntFinding）+ 引擎（导入 / 库 / 比对 / ATT&CK 目录 / 狩猎） |
 | `z-security-threatintel-starter` | 自动装配（IocLibrary / IocImporter / MatchEngine / HuntEngine / AttackCatalog），宿主放 jar 即生效 |
 | `z-security-threatintel-web` | 管控面：`/api/threatintel/**` REST + actuator，端口 8106（独立进程启动类 `ZSecurityThreatIntelWebApplication`；控制器构造注入 starter 装配的引擎 bean） |
-| `_frontend/z-security-threatintel-suit` | 威胁情报台控制台：vite dev 3056，`/api`+`/actuator` 代理到 8106；页面 = 首页 / 情报工作台（指标库 + 导入校验 + ATT&CK 目录 + 事件比对）/ 服务状态 / 组件文档 |
+| `../_frontend/z-security-threatintel-suit` | 威胁情报台控制台：vite dev 3056，`/api`+`/actuator` 代理到 8106；页面 = 首页 / 情报工作台（指标库 + 导入校验 + ATT&CK 目录 + 事件比对）/ 服务状态 / 组件文档 |
 
 ## 三、比对口径
 

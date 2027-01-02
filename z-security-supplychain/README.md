@@ -126,7 +126,7 @@ System.out.println(new VulnerabilityCsvWriter().write(report)); // 一行一条�
 
 ## 🖥 前端（suit）
 
-- **路径**：`_frontend/z-security-supplychain-suit/`；包名 `@yuku123/z-security-supplychain-suit`（`private: true`，不发布 npm）
+- **路径**：`../_frontend/z-security-supplychain-suit/`；包名 `@yuku123/z-security-supplychain-suit`（`private: true`，不发布 npm）
 - **页面与路由**（前缀 `/z-security-supplychain`）：首页 `/home` · 供应链准入工作台 `/workbench` · 服务状态 `/status` · 登录 `/login` · 组件文档 `/docs`（菜单末项）
 - **dev 端口**：`3060`；proxy 把 `/api` 与 `/actuator` 代理到 `http://localhost:8110`
 - **启动 / 构建**：`npm install && npm run dev` / `npm run build`（产物 `dist/index.html`）

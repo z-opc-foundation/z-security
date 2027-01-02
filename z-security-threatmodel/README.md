@@ -142,18 +142,18 @@ mvn -pl z-security-threatmodel-web spring-boot:run      # http://localhost:8108/
 
 ## 🖥 前端（suit）
 
-`_frontend/z-security-threatmodel-suit/` 是「威胁建模台」控制台（独立运行壳，`private: true`，不发布 npm）。
+`../_frontend/z-security-threatmodel-suit/` 是「威胁建模台」控制台（独立运行壳，`private: true`，不发布 npm）。
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-threatmodel-suit/` |
+| 路径 | `../_frontend/z-security-threatmodel-suit/` |
 | 包名 | `@yuku123/z-security-threatmodel-suit`（v0.1.0） |
 | 开发端口 | `3058`（proxy：`/api`、`/actuator` → `http://localhost:8108`） |
 | 页面与路由 | 首页 `/z-security-threatmodel/home` · 建模工作台 `/z-security-threatmodel/workbench` · 服务状态 `/z-security-threatmodel/status` · 登录 `/z-security-threatmodel/login` · 组件文档 `/z-security-threatmodel/docs` |
-| 说明文档 | `_frontend/z-security-threatmodel-suit/src/DOC.md`（七节：能力/导出面/API/页面/配置/限制/变更） |
+| 说明文档 | `../_frontend/z-security-threatmodel-suit/src/DOC.md`（七节：能力/导出面/API/页面/配置/限制/变更） |
 
 ```bash
-cd _frontend/z-security-threatmodel-suit
+cd ../_frontend/z-security-threatmodel-suit
 npm install          # .npmrc 已指向 npmmirror
 npm run dev          # http://localhost:3058/z-security-threatmodel/login
 npm run build        # 产出 dist/index.html
@@ -168,7 +168,7 @@ mvn clean test        # 34 例：core 25 + starter 4 + web 5
 ## 📚 文档
 
 - [`_doc/001_arch/00-overview.md`](_doc/001_arch/00-overview.md) —— 架构总览与边界
-- [`_frontend/z-security-threatmodel-suit/src/DOC.md`](_frontend/z-security-threatmodel-suit/src/DOC.md) —— 控制台组件文档（页面/API/配置/限制）
+- [`../_frontend/z-security-threatmodel-suit/src/DOC.md`](../_frontend/z-security-threatmodel-suit/src/DOC.md) —— 控制台组件文档（页面/API/配置/限制）
 - 素材出处：l2 笔记 `yuque/开发分类/006_大安全领域/001_安全基础与入门`
 
 ---

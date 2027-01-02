@@ -57,7 +57,7 @@ segmentation.yaml ────────┘        （或 NetworkSpecParser �
 | `z-security-network-core` | 领域模型 + 审计引擎 + 样例 + 报告器 | 被 starter / web 依赖 |
 | `z-security-network-starter` | 自动装配审计引擎 / 样例装载器 / 三套报告器 | `NetworkAutoConfiguration` |
 | `z-security-network-web` | 管控面：`/api/network/**`（health / sample / audit / match） | `ZSecurityNetworkWebApplication`，端口 `8112`，actuator 仅 `health,info` |
-| `_frontend/z-security-network-suit` | 控制台（网络安全审计台）：首页 / 工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3062`，proxy `/api`、`/actuator` → `http://localhost:8112` |
+| `../_frontend/z-security-network-suit` | 控制台（网络安全审计台）：首页 / 工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3062`，proxy `/api`、`/actuator` → `http://localhost:8112` |
 
 数据流（管控面）：浏览器 → `/api/network/sample`、`/api/network/audit`、`/api/network/match`
 → `NetworkApiController` → `FirewallAuditor` → 视图 / 汇总 / Markdown 报告（**进程内纯内存，无持久化**）。

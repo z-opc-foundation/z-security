@@ -42,7 +42,7 @@ Agent 工具调用 ─→ ToolPolicyEngine ─→ ToolVerdict（放行 / 限速 
 | `z-security-llm-core` | 领域模型 + 引擎（护栏/工具策略/红队评测） | 被 starter / web 依赖 |
 | `z-security-llm-starter` | 自动装配引擎 bean（宿主嵌入用） | `LlmSecurityAutoConfiguration` |
 | `z-security-llm-web` | 管控面：`/api/llm/**`（规则目录 / 用例 / 护栏判定 / 红队评测 / 工具策略判定） | `ZSecurityLlmWebApplication`，端口 `8107`，actuator 仅 `health,info` |
-| `_frontend/z-security-llm-suit` | 控制台（LLM 安全守卫台）：首页 / 工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3057`，proxy `/api`、`/actuator` → `http://localhost:8107` |
+| `../_frontend/z-security-llm-suit` | 控制台（LLM 安全守卫台）：首页 / 工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3057`，proxy `/api`、`/actuator` → `http://localhost:8107` |
 
 ## 三、判定口径
 

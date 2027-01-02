@@ -22,7 +22,7 @@
 | 坐标 | `io.github.yuku123:z-security-forensics`，版本 `1.0.0` |
 | parent | `io.github.yuku123:z-boot-parent:1.2.6`（Java 17 / Spring Boot 3 火车口径） |
 | 包名 | `com.zifang.z.security.forensics.core.*` |
-| 模块 | `z-security-forensics-core` · `z-security-forensics-starter` · `z-security-forensics-web`（管控面） · `_frontend/z-security-forensics-suit`（控制台） |
+| 模块 | `z-security-forensics-core` · `z-security-forensics-starter` · `z-security-forensics-web`（管控面） · `../_frontend/z-security-forensics-suit`（控制台） |
 | 素材来源 | l2 笔记 `z-biz-creator-l2-note-loc` → `006_大安全领域/040_系统与终端安全` + `080_安全运营` |
 
 ## 🎯 能力清单
@@ -125,13 +125,13 @@ curl -s http://localhost:8105/api/forensics/health
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-forensics-suit/` |
+| 路径 | `../_frontend/z-security-forensics-suit/` |
 | 包名 | `@yuku123/z-security-forensics-suit`（`private: true`，不发布 npm） |
 | 页面 / 路由 | 首页 `/z-security-forensics/home` · 取证工作台 `/z-security-forensics/workbench` · 服务状态 `/z-security-forensics/status` · 组件文档 `/z-security-forensics/docs` |
 | dev 端口 | `3055`（`/api` 与 `/actuator` 代理到 `http://localhost:8105`） |
-| 启动 / 构建 | `cd _frontend/z-security-forensics-suit && npm install && npm run dev` / `npm run build` |
+| 启动 / 构建 | `cd ../_frontend/z-security-forensics-suit && npm install && npm run dev` / `npm run build` |
 
-页面四态（loading / error / empty / normal）、导出面与已知限制见 `_frontend/z-security-forensics-suit/src/DOC.md`。
+页面四态（loading / error / empty / normal）、导出面与已知限制见 `../_frontend/z-security-forensics-suit/src/DOC.md`。
 
 ## 🧪 测试
 

@@ -38,7 +38,7 @@
 | 内置规则库 6 条（网络 ×2 / 配置 / 认证 / 进程 / 服务） | ✅ | `resources/detect/rules/detection.yaml` |
 | 自动装配 | ✅ | `starter/config/DetectAutoConfiguration` |
 | 管控面 REST 端点（规则列表 / 事件评估）+ 独立启动类 | ✅ | `web/api/DetectApiController` · `web/ZSecurityDetectWebApplication` |
-| 控制台前端（suit：首页 / 检测工作台 / 服务状态 / 组件文档） | ✅ | `_frontend/z-security-detect-suit` |
+| 控制台前端（suit：首页 / 检测工作台 / 服务状态 / 组件文档） | ✅ | `../_frontend/z-security-detect-suit` |
 | 告警落库 / 通知外发 / 规则热更新 | 🔜 M2 | — |
 
 ## 🔑 核心口径
@@ -107,11 +107,11 @@ List<Detection> kept = suppressor.suppress(alerts);
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-detect-suit/` |
+| 路径 | `../_frontend/z-security-detect-suit/` |
 | 包名 | `@yuku123/z-security-detect-suit`（`private: true`，不发布 npm） |
 | 页面与路由 | 首页 `/z-security-detect/home` · 检测工作台 `/z-security-detect/workbench` · 服务状态 `/z-security-detect/status` · 组件文档 `/z-security-detect/docs` · 登录 `/z-security-detect/login` |
 | dev 端口 | `3053`（proxy：`/api`、`/actuator` → `http://localhost:8103`） |
-| 启动 | `cd _frontend/z-security-detect-suit && npm install && npm run dev` |
+| 启动 | `cd ../_frontend/z-security-detect-suit && npm install && npm run dev` |
 | 构建 | `npm run build`（产出 `dist/index.html`） |
 
 工作台真实调用 `/api/detect/rules` 与 `/api/detect/evaluate`，四态齐全（loading / error+重试 / empty / normal）；详见 `src/DOC.md`。

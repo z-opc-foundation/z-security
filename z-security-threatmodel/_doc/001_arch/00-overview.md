@@ -43,7 +43,7 @@ DFD（元素 + 流 + 信任边界）
 | `z-security-threatmodel-core` | 领域模型 + 引擎（STRIDE 推导 / 攻击树 / 覆盖度 / 报告） | 被 starter / web 依赖 |
 | `z-security-threatmodel-starter` | 自动装配引擎 bean（宿主嵌入用） | `ThreatModelAutoConfiguration` |
 | `z-security-threatmodel-web` | 管控面：`/api/threatmodel/**`（示例 DFD / DFD 分析 / 报告产物） | `ZSecurityThreatmodelWebApplication`，端口 `8108`，actuator 仅 `health,info` |
-| `_frontend/z-security-threatmodel-suit` | 控制台（威胁建模台）：首页 / 建模工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3058`，proxy `/api`、`/actuator` → `http://localhost:8108` |
+| `../_frontend/z-security-threatmodel-suit` | 控制台（威胁建模台）：首页 / 建模工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3058`，proxy `/api`、`/actuator` → `http://localhost:8108` |
 
 ## 三、判定口径
 

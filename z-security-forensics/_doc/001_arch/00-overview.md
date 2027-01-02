@@ -38,7 +38,7 @@ CommandRunner（只读）─→ EvidenceCollector ─→ Evidence[]
 | `z-security-forensics-core` | 领域模型（Evidence / TimelineEntry / Manifest）+ 引擎（证据采集 / 时间线 / 取证包） |
 | `z-security-forensics-starter` | 自动装配（CommandRunner / EvidenceCollector / ForensicsPackageWriter），宿主放 jar 即生效 |
 | `z-security-forensics-web` | 管控面：`/api/forensics/**` REST + actuator，端口 8105（独立进程启动类 `ZSecurityForensicsWebApplication`；控制器构造注入 starter 装配的引擎 bean） |
-| `_frontend/z-security-forensics-suit` | 终端取证台控制台：vite dev 3055，`/api`+`/actuator` 代理到 8105；页面 = 首页 / 取证工作台（只读采集 + 取证包自校验 + 时间线）/ 服务状态 / 组件文档 |
+| `../_frontend/z-security-forensics-suit` | 终端取证台控制台：vite dev 3055，`/api`+`/actuator` 代理到 8105；页面 = 首页 / 取证工作台（只读采集 + 取证包自校验 + 时间线）/ 服务状态 / 组件文档 |
 
 ## 三、口径
 

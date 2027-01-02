@@ -30,7 +30,7 @@
 | parent | `io.github.yuku123:z-boot-parent:1.2.6`（Java 17 / Spring Boot 3 火车口径） |
 | 包名 | `com.zifang.z.security.network.core.*` |
 | 模块 | `z-security-network-core` · `z-security-network-starter` · `z-security-network-web` |
-| 前端壳 | `_frontend/z-security-network-suit`（vite dev 端口 `3062`，proxy → `http://localhost:8112`） |
+| 前端壳 | `../_frontend/z-security-network-suit`（vite dev 端口 `3062`，proxy → `http://localhost:8112`） |
 
 ## 🎯 能力清单
 
@@ -131,10 +131,10 @@ System.out.println(hit.matchedRuleId());                     // R-01（首条命
 
 ## 🖥 控制台（suit）
 
-`_frontend/z-security-network-suit`：React 19 + antd 6 + react-router-dom 7 + vite 6，独立壳（不发布 npm）。
+`../_frontend/z-security-network-suit`：React 19 + antd 6 + react-router-dom 7 + vite 6，独立壳（不发布 npm）。
 页面：首页 / 网络安全审计工作台（样例区域与规则表概览 + 策略审计统计·发现·暴露面·Markdown 报告 + 首条命中匹配测试）/ 服务状态 / 登录（mock）/ 组件文档。
 
-- dev：`cd _frontend/z-security-network-suit && npm install && npm run dev`（端口 `3062`，proxy `/api`、`/actuator` → `http://localhost:8112`）
+- dev：`cd ../_frontend/z-security-network-suit && npm install && npm run dev`（端口 `3062`，proxy `/api`、`/actuator` → `http://localhost:8112`）
 - build：`npm run build`（产出 `dist/index.html`，dist 不入库）
 
 ## 🧪 测试
@@ -153,10 +153,10 @@ z-security-network/
 ├── z-security-network-core/      # 领域模型 + 审计引擎 + 样例 + 报告器（27 tests）
 ├── z-security-network-starter/   # NetworkAutoConfiguration + AutoConfiguration.imports（4 tests）
 ├── z-security-network-web/       # /api/network/** 管控面 + 独立启动器（6 tests）
-├── _frontend/z-security-network-suit/  # 控制台（首页 / 工作台 / 状态 / 登录 / 文档）
-├── _doc/001_arch/00-overview.md  # 架构总览
-└── build-tools/safe-vite-plugin.mjs
+└── _doc/001_arch/00-overview.md  # 架构总览
 ```
+
+> 2027-01-02 前端汇聚：原模块内 `_frontend/z-security-network-suit/` 已迁至仓根 `_frontend/z-security-network-suit/`（与各安全域组件层/应用层统一管理），共享构建插件在仓根 `build-tools/safe-vite-plugin.mjs`；模块目录不再保留 `_frontend/` 与 `build-tools/`。
 
 ---
 

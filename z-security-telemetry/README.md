@@ -114,14 +114,14 @@ String ndjson = new NdjsonExporter().export(batch);
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-telemetry-suit/` |
+| 路径 | `../_frontend/z-security-telemetry-suit/` |
 | 包名 | `@yuku123/z-security-telemetry-suit`（`private: true`，不发布 npm） |
 | 页面与路由 | 首页 `/z-security-telemetry/home` · 遥测工作台 `/z-security-telemetry/workbench` · 服务状态 `/z-security-telemetry/status` · 组件文档 `/z-security-telemetry/docs` · 登录 `/z-security-telemetry/login` |
-| 启动 | `cd _frontend/z-security-telemetry-suit && npm install && npm run dev` |
+| 启动 | `cd ../_frontend/z-security-telemetry-suit && npm install && npm run dev` |
 | 构建 | `npm run build`（产出 `dist/index.html`） |
 | dev 端口 | `3052`（proxy `/api`、`/actuator` → `http://localhost:8102`） |
 
-详细说明（导出面 / 端点 / 四态 / 配置 / 已知限制）见 `_frontend/z-security-telemetry-suit/src/DOC.md`。
+详细说明（导出面 / 端点 / 四态 / 配置 / 已知限制）见 `../_frontend/z-security-telemetry-suit/src/DOC.md`。
 
 ## 🧪 测试
 

@@ -29,7 +29,7 @@
 | 包名 | `com.zifang.z.security.secret.core.*` · `.starter.config` · `.web` |
 | 端口 | **8113**（`Z_SECURITY_SECRET_SERVER_PORT` 可覆盖） |
 | 模块 | `z-security-secret-core` · `z-security-secret-starter` · `z-security-secret-web` |
-| 前端 | `_frontend/z-security-secret-suit/`（包名 `@yuku123/z-security-secret-suit`，private，dev 端口 3063） |
+| 前端 | `../_frontend/z-security-secret-suit/`（包名 `@yuku123/z-security-secret-suit`，private，dev 端口 3063） |
 
 ## 🎯 能力清单
 
@@ -47,7 +47,7 @@
 | 内置样例（7 个目标，全部公开文档级假值） | ✅ | `resources/secret/samples/scan-targets.yaml` · `engine/SampleTargetsLoader` |
 | 自动装配（引擎 / 规则目录 / 白名单 / 三个报告器） | ✅ | `starter/config/SecretAutoConfiguration` |
 | 管控面 REST（health / rules / sample / scan / mask） | ✅ | `web/api/SecretApiController` |
-| suit 前端（首页 / 凭据泄露工作台 / 登录 / 组件文档） | ✅ | `_frontend/z-security-secret-suit/` |
+| suit 前端（首页 / 凭据泄露工作台 / 登录 / 组件文档） | ✅ | `../_frontend/z-security-secret-suit/` |
 
 ## 🔐 安全卫生（硬约束）
 
@@ -145,7 +145,7 @@ System.out.println(new FindingsCsvWriter().write(report));      // path,line,rul
 
 ## 🖥 前端（suit）
 
-- **路径**：`_frontend/z-security-secret-suit/`；包名 `@yuku123/z-security-secret-suit`（`private: true`，不发布 npm）
+- **路径**：`../_frontend/z-security-secret-suit/`；包名 `@yuku123/z-security-secret-suit`（`private: true`，不发布 npm）
 - **页面与路由**（前缀 `/z-security-secret`）：首页 `/home` · 凭据泄露工作台 `/workbench` · 登录 `/login` · 组件文档 `/docs`（菜单末项，每项带 icon）
 - **主题**：主题色 `#9d174d`，appTitle `凭据泄露检测台`
 - **dev 端口**：`3063`；proxy 把 `/api` 与 `/actuator` 代理到 `http://localhost:8113`

@@ -69,7 +69,7 @@ ThreatProfileCatalog（YAML：技术条目 + 画像 + 假设）
 | 模块 | 位置 | 说明 |
 |---|---|---|
 | 管控面 `z-security-redteam-web` | `z-security-redteam-web/` | 独立 Spring Boot 进程（端口 8109）：`/api/redteam/**` 只读 REST（health / profiles / evaluate）+ actuator `health,info`；构造注入 starter 装配的 `ThreatProfileCatalog` / `CapabilityCatalog` / `PurpleTeamEngine` |
-| 前端 `z-security-redteam-suit` | `_frontend/z-security-redteam-suit/` | React 19 + antd 6 独立壳（dev 3059，proxy → 8109）：首页 / 紫队工作台（画像·假设·能力目录 + 覆盖度评估）/ 服务状态 / 组件文档 |
+| 前端 `z-security-redteam-suit` | `../_frontend/z-security-redteam-suit/` | React 19 + antd 6 独立壳（dev 3059，proxy → 8109）：首页 / 紫队工作台（画像·假设·能力目录 + 覆盖度评估）/ 服务状态 / 组件文档 |
 
 数据流：浏览器 → `/api/redteam/profiles`、`/api/redteam/evaluate` → `RedteamApiController` → 内置 YAML 目录 + `PurpleTeamEngine` → 报告 JSON / Markdown / 待办 CSV（无持久化）。
 

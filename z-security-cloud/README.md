@@ -27,7 +27,7 @@
 | 包名 | `com.zifang.z.security.cloud.core.*` · `.starter.config` · `.web` · `.web.api` |
 | 模块 | `z-security-cloud-core` · `z-security-cloud-starter` · `z-security-cloud-web` |
 | 管控面端口 | `8114`（`Z_SECURITY_CLOUD_SERVER_PORT` 可覆盖），actuator 仅暴露 `health,info` |
-| 前端壳 | `_frontend/z-security-cloud-suit/`（`@yuku123/z-security-cloud-suit`，vite dev 端口 `3064`，proxy → `8114`，主题色 `#1d4ed8`） |
+| 前端壳 | `../_frontend/z-security-cloud-suit/`（`@yuku123/z-security-cloud-suit`，vite dev 端口 `3064`，proxy → `8114`，主题色 `#1d4ed8`） |
 | 发版口径 | 发 Maven Central 口径具备（namespace `io.github.yuku123`、Apache-2.0、url/scm 指向 `github.com/z-opc-foundation/z-security-cloud`），**本轮不发制品** |
 | 素材来源 | l2 笔记 `z-biz-creator-l2-note-loc` → `006_大安全领域/050_云原生安全/004_CSPM与CIEM现代云安全治理.md` · `001_容器安全深度解析.md` · `002_Kubernetes安全实战.md` |
 
@@ -48,7 +48,7 @@
 | 自动装配（8 个 bean，全部 `@ConditionalOnMissingBean`） | ✅ | `starter/config/CloudSecurityAutoConfiguration` |
 | 管控面 REST（`/api/cloud/**`） | ✅ | `web/api/CloudApiController` |
 | 内置样例（16 资源 / 6 IAM 主体 / 4 principal 调用记录） | ✅ | `core/src/main/resources/cloud/samples/` |
-| 控制台（suit：云安全态势工作台） | ✅ | `_frontend/z-security-cloud-suit/` |
+| 控制台（suit：云安全态势工作台） | ✅ | `../_frontend/z-security-cloud-suit/` |
 
 ## 🔑 核心口径
 
@@ -147,7 +147,7 @@ curl -s -X POST -H 'Content-Type: application/json' -d '{bad' http://localhost:1
 
 ## 🖥️ 前端壳（suit）
 
-`_frontend/z-security-cloud-suit`（`@yuku123/z-security-cloud-suit`，private）：
+`../_frontend/z-security-cloud-suit`（`@yuku123/z-security-cloud-suit`，private）：
 
 - vite dev 端口 **3064**，proxy `/api`、`/actuator` → `http://localhost:8114`；
 - 主题色 **#1d4ed8**，`appTitle`「云安全态势台」，`appShort` `z-security-cloud`，路由前缀 `/z-security-cloud`；
@@ -155,7 +155,7 @@ curl -s -X POST -H 'Content-Type: application/json' -d '{bad' http://localhost:1
 - mock 登录：`VITE_MOCK_USER` / `VITE_MOCK_PASSWORD`（构建期注入，不落仓）。
 
 ```bash
-cd _frontend/z-security-cloud-suit
+cd ../_frontend/z-security-cloud-suit
 npm install --no-audit --no-fund
 npm run build       # 产出 dist/index.html（dist / node_modules 不入库）
 ```

@@ -41,7 +41,7 @@
 | `z-security-baseline-core` | 领域模型 + 规则库装载 + 探针 SPI + 引擎 + 评分 + 报告 |
 | `z-security-baseline-starter` | Spring Boot 自动装配（`BaselineEngine` / `LocalSystemProbe`）+ 可跑 CLI |
 | `z-security-baseline-web` | 管控面：`/api/baseline/**`（health / rules / evaluate），默认端口 8101，actuator 仅暴露 health,info |
-| `_frontend/z-security-baseline-suit` | suit 前端壳（dev 端口 3051，proxy `/api`、`/actuator` → 8101）：首页 / 基线工作台（规则库 + 本机只读评估）/ 服务状态 / 组件文档 |
+| `../_frontend/z-security-baseline-suit` | suit 前端壳（dev 端口 3051，proxy `/api`、`/actuator` → 8101）：首页 / 基线工作台（规则库 + 本机只读评估）/ 服务状态 / 组件文档 |
 
 ## 三、判定口径
 

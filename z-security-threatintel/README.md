@@ -22,7 +22,7 @@
 | 坐标 | `io.github.yuku123:z-security-threatintel`，版本 `1.0.0` |
 | parent | `io.github.yuku123:z-boot-parent:1.2.6`（Java 17 / Spring Boot 3 火车口径） |
 | 包名 | `com.zifang.z.security.threatintel.core.*` |
-| 模块 | `z-security-threatintel-core` · `z-security-threatintel-starter` · `z-security-threatintel-web`（管控面） · `_frontend/z-security-threatintel-suit`（控制台） |
+| 模块 | `z-security-threatintel-core` · `z-security-threatintel-starter` · `z-security-threatintel-web`（管控面） · `../_frontend/z-security-threatintel-suit`（控制台） |
 | 素材来源 | l2 笔记 `z-biz-creator-l2-note-loc` → `130_威胁情报` + `110_攻击技术` |
 
 ## 🎯 能力清单
@@ -124,13 +124,13 @@ curl -s http://localhost:8106/api/threatintel/health
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-threatintel-suit/` |
+| 路径 | `../_frontend/z-security-threatintel-suit/` |
 | 包名 | `@yuku123/z-security-threatintel-suit`（`private: true`，不发布 npm） |
 | 页面 / 路由 | 首页 `/z-security-threatintel/home` · 情报工作台 `/z-security-threatintel/workbench` · 服务状态 `/z-security-threatintel/status` · 组件文档 `/z-security-threatintel/docs` |
 | dev 端口 | `3056`（`/api` 与 `/actuator` 代理到 `http://localhost:8106`） |
-| 启动 / 构建 | `cd _frontend/z-security-threatintel-suit && npm install && npm run dev` / `npm run build` |
+| 启动 / 构建 | `cd ../_frontend/z-security-threatintel-suit && npm install && npm run dev` / `npm run build` |
 
-页面四态（loading / error / empty / normal）、导出面与已知限制见 `_frontend/z-security-threatintel-suit/src/DOC.md`。
+页面四态（loading / error / empty / normal）、导出面与已知限制见 `../_frontend/z-security-threatintel-suit/src/DOC.md`。
 
 ## 🧪 测试
 

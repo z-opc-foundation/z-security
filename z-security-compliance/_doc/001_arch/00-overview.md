@@ -55,7 +55,7 @@ ComplianceEngine.assess(controls, evidence, framework, targetLevel)
 | `z-security-compliance-core` | 领域模型 + 引擎（解析 / 评估 / 差距 / 三报告器） | 被 starter / web 依赖 |
 | `z-security-compliance-starter` | 自动装配引擎与报告器（宿主嵌入用） | `ComplianceAutoConfiguration` |
 | `z-security-compliance-web` | 管控面：`/api/compliance/**`（health / sample / controls / assess） | `ZSecurityComplianceWebApplication`，端口 `8115`，actuator 仅 `health,info` |
-| `_frontend/z-security-compliance-suit` | 控制台（安全合规治理台）：首页 / 合规治理工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3065`，proxy `/api`、`/actuator` → `http://localhost:8115` |
+| `../_frontend/z-security-compliance-suit` | 控制台（安全合规治理台）：首页 / 合规治理工作台 / 服务状态 / 登录 / 组件文档 | vite dev 端口 `3065`，proxy `/api`、`/actuator` → `http://localhost:8115` |
 
 数据流（管控面）：浏览器 → `/api/compliance/sample`、`/api/compliance/assess`（或 `/api/compliance/controls`）
 → `ComplianceApiController` → `ComplianceEngine` → 视图 / 汇总 / Markdown 报告（**进程内无状态，不落库**）。

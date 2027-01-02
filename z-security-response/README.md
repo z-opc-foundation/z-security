@@ -42,7 +42,7 @@
 | 内置剧本 3 个（勒索 / 可疑进程 / 持久化清理） | ✅ | `resources/response/playbooks/playbooks.yaml` |
 | 自动装配 | ✅ | `starter/config/ResponseAutoConfiguration` |
 | 管控面 REST 端点（剧本列表 / 只读执行）+ 独立启动类 | ✅ | `web/api/ResponseApiController` · `web/support/ReadOnlyActionExecutor` · `web/ZSecurityResponseWebApplication` |
-| 控制台前端（suit：首页 / 处置工作台 / 服务状态 / 组件文档） | ✅ | `_frontend/z-security-response-suit` |
+| 控制台前端（suit：首页 / 处置工作台 / 服务状态 / 组件文档） | ✅ | `../_frontend/z-security-response-suit` |
 | 跨主机编排 / 分布式锁 / 变更窗口 | 🔜 M2 | — |
 
 ## 🔑 核心口径
@@ -118,11 +118,11 @@ ApprovalGate approvalGate() {
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-response-suit/` |
+| 路径 | `../_frontend/z-security-response-suit/` |
 | 包名 | `@yuku123/z-security-response-suit`（`private: true`，不发布 npm） |
 | 页面与路由 | 首页 `/z-security-response/home` · 处置工作台 `/z-security-response/workbench` · 服务状态 `/z-security-response/status` · 组件文档 `/z-security-response/docs` · 登录 `/z-security-response/login` |
 | dev 端口 | `3054`（proxy：`/api`、`/actuator` → `http://localhost:8104`） |
-| 启动 | `cd _frontend/z-security-response-suit && npm install && npm run dev` |
+| 启动 | `cd ../_frontend/z-security-response-suit && npm install && npm run dev` |
 | 构建 | `npm run build`（产出 `dist/index.html`） |
 
 工作台真实调用 `/api/response/playbooks` 与 `/api/response/execute`，四态齐全（loading / error+重试 / empty / normal）；详见 `src/DOC.md`。

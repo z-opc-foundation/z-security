@@ -69,7 +69,7 @@
 | `z-security-detect-core` | 引擎内核 | 领域模型 + `DetectionEngine` + `ConditionEvaluator` + `AlertSuppressor` + `RuleLoader`（内置 `detection.yaml` 6 条规则） |
 | `z-security-detect-starter` | 自动装配 | `DetectAutoConfiguration` 装配 `DetectionEngine` 与 `AlertSuppressor`（`@ConditionalOnMissingBean`），宿主放 starter jar 即生效 |
 | `z-security-detect-web` | 管控面 | 独立启动类 `ZSecurityDetectWebApplication` + `DetectApiController`（`/api/detect/**`）；构造注入 starter 装配的引擎与抑制器，只读调用，不改系统状态 |
-| `_frontend/z-security-detect-suit` | 控制台前端 | React + antd + vite 独立壳：首页 / 检测工作台（规则库 + 事件评估，真实调用 web 端点）/ 服务状态 / 组件文档；dev 端口 3053，代理 `/api`、`/actuator` 到 8103 |
+| `../_frontend/z-security-detect-suit` | 控制台前端 | React + antd + vite 独立壳：首页 / 检测工作台（规则库 + 事件评估，真实调用 web 端点）/ 服务状态 / 组件文档；dev 端口 3053，代理 `/api`、`/actuator` 到 8103 |
 
 数据流补一拍：
 

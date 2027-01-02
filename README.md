@@ -19,6 +19,7 @@
 | 端口 | 8098 |
 | 发布 | **不发 Maven Central**（`maven.deploy.skip=true`，同 z-biz） |
 | 模块 | 主服务：`z-security-core` · `z-security-starter` · `z-security-web`；数据安全四引擎子模块：`z-security-audit` · `z-security-mask` · `z-security-sense` · `z-security-watermark`；终端/AI/云/合规等 15 个能力子模块：`z-security-baseline` · `z-security-cloud` · `z-security-compliance` · `z-security-detect` · `z-security-forensics` · `z-security-llm` · `z-security-network` · `z-security-redteam` · `z-security-response` · `z-security-secret` · `z-security-supplychain` · `z-security-telemetry` · `z-security-threatintel` · `z-security-threatmodel` · `z-security-vuln` |
+| 前端 | 仓根 `_frontend/` 扁平汇聚 20 对组件层/应用壳（主壳 + 19 能力域），结构对齐 z-cognition；清单与约定见 [`_frontend/README.md`](_frontend/README.md) |
 
 ## 🎯 能力清单
 
@@ -306,21 +307,45 @@ z-security/
 ├── z-security-web/
 │   └── src/main/java/com/zifang/z/security/web/
 │       ├── config/    SecurityAutoConfiguration（只管部署关切：健康检查，依赖 starter）
+│       │              SecurityLineWebConfig（统一导入 15 个能力模块控制器/自动装配）
 │       │              SecurityHealthIndicator
 │       └── api/       SecurityPipelineController · SecurityPolicyAdminController
-│                      SecurityHealthController · ZSecurityWebApplication
-└── _doc/002_deploy/init.sql    # 1 张表（幂等）
+│                      SecurityStrategyController · SecurityInsightController · SecurityHealthController · ZSecurityWebApplication
+├── z-security-audit/  z-security-mask/  z-security-sense/  z-security-watermark/   # 四引擎子模块（各自 -core/-starter/-web）
+├── z-security-baseline/  z-security-cloud/  z-security-compliance/  z-security-detect/
+├── z-security-forensics/  z-security-llm/  z-security-network/  z-security-redteam/
+├── z-security-response/  z-security-secret/  z-security-supplychain/  z-security-telemetry/
+├── z-security-threatintel/  z-security-threatmodel/  z-security-vuln/              # 15 能力子模块（各自 -core/-starter/-web）
+├── _frontend/                         # 全部前端统一收口在这里（20 对，无嵌套子模块 _frontend）
+│   ├── z-security-component/          # 主壳组件层（编排控制台）
+│   ├── z-security-suit/               # 主壳 SPA
+│   ├── z-security-audit-component/    # 审计组件层
+│   ├── z-security-audit-suit/         # 审计 SPA
+│   └── ...                            # 其余 18 个能力域同形：z-security-<域>-component / -suit
+├── build-tools/safe-vite-plugin.mjs   # 前端共享 vite 防误删插件
+├── deploy/k8s/                        # 单服务 k8s 部署清单（namespace/service/deployment）
+└── _doc/                              # 架构、部署、测试与脚本（含 002_deploy/init.sql，1 张表幂等）
 ```
 
 > **编排引擎装配只有一处**：本仓 starter **自足带走本域数据源**
 > （引擎侧存储要构造器注入 Mapper，Mapper 没有 sqlSessionFactory 就是空的
-> ⇒ 数据源必须与引擎装配同生共死）。依赖上引入四个能力仓的 **`-web`** 完整模块（传递带
+> ⇒ 数据源必须与引擎装配同生共死）。依赖上引入四引擎子模块的 **`-web`** 完整模块（传递带
 > starter/core）：**各 `-web` 自带各自的引擎自动装配与数据源工厂（各自 `*ModuleDataSource` + 各自
 > `sqlSessionFactory`，配置键 `z.base.db.security-sense|mask|watermark|audit.*`）**；
 > 本仓 starter 只装配编排层自己的部分（策略台账数据源只扫 `security.core.mapper`）——
 > 审计表 `z_audit_event` 的 Mapper 绑定交给 z-security-audit 自己的工厂，编排层不再代管审计域数据源。
 > 水印溯源通过 `LocalAuditTraceAdapter` 桥接 bean（水印 starter 用 `ObjectProvider` 自动挂上）
 > ⇒ `WM:` 行与 `SEC:` 行仍走同一个 `AuditService`，共享链尾。
+
+## 🖥️ 前端
+
+与 `z-cognition` 同形，全部前端集中在仓根 `_frontend/`，**子模块内不再保留 `_frontend/`**：
+
+- **主壳**：`_frontend/z-security-component`（库，导出 `./pages` 路由/菜单清单） + `_frontend/z-security-suit`（SPA，`AppLayout + manifest`，dev 端口 3041，路由前缀 `/z-security`）。
+- **19 个能力域**：每个域一对 `_frontend/z-security-<域>-component` / `_frontend/z-security-<域>-suit`（`audit`/`baseline`/`cloud`/`compliance`/`detect`/`forensics`/`llm`/`mask`/`network`/`redteam`/`response`/`secret`/`sense`/`supplychain`/`telemetry`/`threatintel`/`threatmodel`/`vuln`/`watermark`），组件层为 library mode，应用壳为独立 SPA（`private: true`）。
+- **构建**：先组件后应用壳，例如 `cd _frontend/z-security-component && npm install --no-audit --no-fund && npm run build && cd ../z-security-suit && npm install --no-audit --no-fund && npm run build`；带域同理（可加 `LOCAL_SIBLINGS=1` 联调本地组件与工作区 `z-frontend-common/src`）。
+- **规范**：各 suit 的 `npm test` 运行 `frontend-conventions.test.mjs`（路由唯一、菜单前缀/icon、组件文档末项、共享基座依赖）；清单与完整约定见 [`_frontend/README.md`](_frontend/README.md)。
+- **安全红线**：界面无明文口令输入框，凭据仅通过 `credentialRef` 选择器；脱敏结果不回显敏感原文。
 
 ## 🧪 测试
 
@@ -411,7 +436,9 @@ Spring 侧有容错；本仓 web 的 imports 曾有真实斜杠笔误且管控�
   - [`001_验收复跑.md`](_doc/005_testing/001_验收复跑.md) — 五仓复跑命令、实测读数、已知边界与生产执行清单。
 - [`_doc/003_script/`](_doc/003_script/) — 仓内工具脚本：
   - [`arch-gate/`](_doc/003_script/arch-gate/) — 架构棘轮守门人（CI 用，工具 + 基线 gate-baseline.json）。
-  - [`vite-safe-empty/`](_doc/003_script/vite-safe-empty/) — vite 防误删 outDir 插件（只移不删，绕沙箱批量删除闸）。
+- [`_frontend/`](_frontend/) — 全部前端组件层/应用壳（20 对，见 [`_frontend/README.md`](_frontend/README.md)）。
+- [`build-tools/`](build-tools/) — 前端共享构建工具：`safe-vite-plugin.mjs`（vite 防误删 outDir，只移不删，绕沙箱批量删除闸）。
+
 
 ---
 

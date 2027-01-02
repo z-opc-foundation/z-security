@@ -148,18 +148,18 @@ mvn -pl z-security-llm-web spring-boot:run      # http://localhost:8107/api/llm/
 
 ## 🖥 前端（suit）
 
-`_frontend/z-security-llm-suit/` 是「LLM 安全守卫台」控制台（独立运行壳，`private: true`，不发布 npm）。
+`../_frontend/z-security-llm-suit/` 是「LLM 安全守卫台」控制台（独立运行壳，`private: true`，不发布 npm）。
 
 | 项 | 值 |
 |---|---|
-| 路径 | `_frontend/z-security-llm-suit/` |
+| 路径 | `../_frontend/z-security-llm-suit/` |
 | 包名 | `@yuku123/z-security-llm-suit`（v0.1.0） |
 | 开发端口 | `3057`（proxy：`/api`、`/actuator` → `http://localhost:8107`） |
 | 页面与路由 | 首页 `/z-security-llm/home` · 守卫工作台 `/z-security-llm/workbench` · 服务状态 `/z-security-llm/status` · 登录 `/z-security-llm/login` · 组件文档 `/z-security-llm/docs` |
-| 说明文档 | `_frontend/z-security-llm-suit/src/DOC.md`（七节：能力/导出面/API/页面/配置/限制/变更） |
+| 说明文档 | `../_frontend/z-security-llm-suit/src/DOC.md`（七节：能力/导出面/API/页面/配置/限制/变更） |
 
 ```bash
-cd _frontend/z-security-llm-suit
+cd ../_frontend/z-security-llm-suit
 npm install          # .npmrc 已指向 npmmirror
 npm run dev          # http://localhost:3057/z-security-llm/login
 npm run build        # 产出 dist/index.html
@@ -178,7 +178,7 @@ mvn clean test        # 40 例：core 27 + starter 4 + web 9
 ## 📚 文档
 
 - [`_doc/001_arch/00-overview.md`](_doc/001_arch/00-overview.md) —— 架构总览与边界
-- [`_frontend/z-security-llm-suit/src/DOC.md`](_frontend/z-security-llm-suit/src/DOC.md) —— 控制台组件文档（页面/API/配置/限制）
+- [`../_frontend/z-security-llm-suit/src/DOC.md`](../_frontend/z-security-llm-suit/src/DOC.md) —— 控制台组件文档（页面/API/配置/限制）
 - 素材出处：l2 笔记 `yuque/开发分类/006_大安全领域/140_新兴安全领域`
 
 ---
