@@ -1,0 +1,75 @@
+# macOS 终端基线规则库
+#
+# 口径同 linux.yaml：只读取事实 + 判定，处置归 z-security-response；取不到事实判 UNKNOWN。
+rules:
+  - id: MAC-SIP-001
+    title: 系统完整性保护 SIP 应处于启用状态
+    os: macos
+    severity: HIGH
+    category: 加固
+    kind: command
+    target: csrutil status
+    expect: contains:enabled
+    remediation: csrutil enable --restart；SIP 是 macOS 的 MAC 机制，关掉等于拆掉纵深防御的一层。
+    references:
+      - CIS macOS Benchmark · 系统完整性保护
+
+  - id: MAC-FV-001
+    title: FileVault 磁盘加密应处于开启状态
+    os: macos
+    severity: HIGH
+    category: 加密
+    kind: command
+    target: fdesetup status
+    expect: contains:is On
+    remediation: 开启 FileVault 并把恢复密钥落到公司密钥库；设备丢失即数据泄露。
+    references:
+      - CIS macOS Benchmark · 数据保护
+
+  - id: MAC-GK-001
+    title: Gatekeeper 应用评估应处于启用状态
+    os: macos
+    severity: MEDIUM
+    category: 加固
+    kind: command
+    target: spctl --status
+    expect: contains:enabled
+    remediation: spctl --enable；Gatekeeper 关闭后未签名应用可直接运行。
+    references:
+      - CIS macOS Benchmark · 应用控制
+
+  - id: MAC-FW-001
+    title: 应用防火墙应处于启用状态
+    os: macos
+    severity: HIGH
+    category: 网络
+    kind: command
+    target: /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
+    expect: contains:enabled
+    remediation: sudo socketfilterfw --setglobalstate on；主机侧防火墙是最后一道出网管控。
+    references:
+      - CIS macOS Benchmark · 防火墙配置
+
+  - id: MAC-SSHD-001
+    title: 远程登录应处于关闭状态
+    os: macos
+    severity: MEDIUM
+    category: 网络
+    kind: command
+    target: lsof -nP -iTCP:22 -sTCP:LISTEN 2>/dev/null
+    expect: notContains:LISTEN
+    remediation: sudo systemsetup -setremotelogin off；确有远程运维需求时改走跳板机与密钥认证。（查法用「22 端口是否在监听」而不是 systemsetup：后者需管理员权限，且 launchctl 里的 sshd 作业常驻不能代表远登开关）
+    references:
+      - CIS macOS Benchmark · SSH 服务配置
+
+  - id: MAC-STAY-001
+    title: 屏幕共享应处于关闭状态
+    os: macos
+    severity: LOW
+    category: 网络
+    kind: command
+    target: launchctl print-disabled system 2>&1 | grep com.apple.screensharing
+    expect: notContains:false
+    remediation: 关闭屏幕共享（系统设置 → 通用 → 共享）；不用的远程入口一律关掉。
+    references:
+      - CIS macOS Benchmark · 无需服务

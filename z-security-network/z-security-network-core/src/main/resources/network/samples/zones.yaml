@@ -1,0 +1,6 @@
+zones:
+  - {zoneId: internet, name: 互联网, trust: 0, internetFacing: true}
+  - {zoneId: dmz, name: DMZ, trust: 30, internetFacing: false}
+  - {zoneId: internal, name: 业务内网, trust: 60, internetFacing: false}
+  - {zoneId: database, name: 数据区, trust: 80, internetFacing: false}
+  - {zoneId: management, name: 管理区, trust: 90, internetFacing: false}

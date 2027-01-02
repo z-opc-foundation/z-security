@@ -1,0 +1,207 @@
+# 威胁画像库 —— 画像 + 假设 + ATT&CK 技术条目
+#
+# 口径：
+#   - 画像描述的是「某类对手通常这么做」，是假设不是事实
+#   - 假设必须带 validationCriteria（判定标准），否则不是假设是感觉
+#   - techniqueIds 里的技术号必须在 techniques 表里登记（装载期校验）
+#   - 技术号与 z-security-threatintel 的 ATT&CK 目录同号同战术
+
+techniques:
+  - id: T1566
+    name: Phishing
+    tactics: [Initial Access]
+    dataSources: ["EMAIL","NETWORK"]
+    critical: true
+  - id: T1190
+    name: Exploit Public-Facing Application
+    tactics: [Initial Access]
+    dataSources: ["NETWORK","PROCESS"]
+    critical: true
+  - id: T1059
+    name: Command and Scripting Interpreter
+    tactics: [Execution]
+    dataSources: ["PROCESS"]
+    critical: true
+  - id: T1204
+    name: User Execution
+    tactics: [Execution]
+    dataSources: ["PROCESS"]
+    critical: true
+  - id: T1053
+    name: Scheduled Task/Job
+    tactics: [Execution, Persistence]
+    dataSources: ["PROCESS","CONFIG"]
+    critical: false
+  - id: T1543
+    name: Create or Modify System Process
+    tactics: [Persistence, Privilege Escalation]
+    dataSources: ["SERVICE","CONFIG"]
+    critical: false
+  - id: T1547
+    name: Boot or Logon Autostart Execution
+    tactics: [Persistence]
+    dataSources: ["CONFIG","FILE"]
+    critical: false
+  - id: T1078
+    name: Valid Accounts
+    tactics: [Initial Access, Persistence, Defense Evasion]
+    dataSources: ["AUTH","LOGIN"]
+    critical: true
+  - id: T1110
+    name: Brute Force
+    tactics: [Credential Access]
+    dataSources: ["AUTH","LOGIN"]
+    critical: true
+  - id: T1003
+    name: OS Credential Dumping
+    tactics: [Credential Access]
+    dataSources: ["PROCESS","FILE"]
+    critical: true
+  - id: T1021
+    name: Remote Services
+    tactics: [Lateral Movement]
+    dataSources: ["LOGIN","NETWORK"]
+    critical: true
+  - id: T1049
+    name: System Network Connections Discovery
+    tactics: [Discovery]
+    dataSources: ["NETWORK"]
+    critical: false
+  - id: T1082
+    name: System Information Discovery
+    tactics: [Discovery]
+    dataSources: ["PROCESS","SYSTEM"]
+    critical: false
+  - id: T1083
+    name: File and Directory Discovery
+    tactics: [Discovery]
+    dataSources: ["FILE"]
+    critical: false
+  - id: T1562
+    name: Impair Defenses
+    tactics: [Defense Evasion]
+    dataSources: ["CONFIG","PROCESS","SERVICE"]
+    critical: true
+  - id: T1027
+    name: Obfuscated Files or Information
+    tactics: [Defense Evasion]
+    dataSources: ["FILE","PROCESS"]
+    critical: false
+  - id: T1071
+    name: Application Layer Protocol
+    tactics: [Command and Control]
+    dataSources: ["NETWORK"]
+    critical: false
+  - id: T1041
+    name: Exfiltration Over C2 Channel
+    tactics: [Exfiltration]
+    dataSources: ["NETWORK","FILE"]
+    critical: true
+  - id: T1486
+    name: Data Encrypted for Impact
+    tactics: [Impact]
+    dataSources: ["FILE","PROCESS"]
+    critical: true
+  - id: T1490
+    name: Inhibit System Recovery
+    tactics: [Impact]
+    dataSources: ["PROCESS","SYSTEM"]
+    critical: true
+
+profiles:
+  - id: PROF-RANSOMWARE
+    name: 勒索软件团伙
+    description: 以加密牟利为目的的组织，通常从钓鱼或暴露服务突破，落地后横向扩散并最终加密文件。
+    motivation: 勒索牟利
+    typicalTactics: [Initial Access, Execution, Persistence, Credential Access, Lateral Movement, Impact]
+    techniqueIds: [T1566, T1190, T1059, T1053, T1110, T1003, T1021, T1490, T1486]
+    priority: 9
+
+  - id: PROF-APT
+    name: 定向攻击组织
+    description: 长期潜伏、以情报为目标的高级持续威胁，通常从定制钓鱼起步，逐步横向并长期驻留。
+    motivation: 情报收集
+    typicalTactics: [Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Lateral Movement, Collection, Exfiltration]
+    techniqueIds: [T1566, T1059, T1543, T1078, T1003, T1021, T1082, T1041, T1071, T1562]
+    priority: 8
+
+  - id: PROF-INSIDER
+    name: 内部人员
+    description: 已持有合法凭据的对手，不走典型外部突破路径，主要滥用权限做越权访问与批量导出。
+    motivation: 牟利或 sabotage
+    typicalTactics: [Initial Access, Discovery, Collection, Exfiltration]
+    techniqueIds: [T1078, T1083, T1082, T1041]
+    priority: 7
+
+  - id: PROF-SUPPLYCHAIN
+    name: 供应链攻击
+    description: 通过污染依赖或构建产物投毒，攻击者代码在部署时随受害者一起获得信任。
+    motivation: 情报收集或长期驻留
+    typicalTactics: [Initial Access, Execution, Persistence]
+    techniqueIds: [T1190, T1059, T1547, T1053]
+    priority: 6
+
+hypotheses:
+  - id: HYP-RANSOM-001
+    name: 钓鱼投递 → 落地执行 → 横向扩散 → 批量加密
+    profileId: PROF-RANSOMWARE
+    description: 攻击者以钓鱼邮件投递载荷，在终端执行后横向至文件服务器，最终加密业务数据。
+    techniqueIds: [T1566, T1059, T1110, T1003, T1021, T1490, T1486]
+    expectedSignals:
+      - 钓鱼链接点击与可疑子进程创建
+      - 短时间内多次认证失败
+      - 凭据访问行为
+      - 跨主机远程服务调用
+      - 大批量文件改名或删除
+    validationCriteria:
+      - 钓鱼点击到子进程创建之间的行为链能被关联
+      - 暴力破解告警在认证失败达到阈值时产生
+      - 远程服务调用能按源主机聚合
+      - 影响类行为（改名/删除/加密）有独立告警
+    priority: 9
+
+  - id: HYP-APT-002
+    name: 定向钓鱼 → 长期驻留 → 隐蔽外传
+    profileId: PROF-APT
+    description: 针对特定部门的定向钓鱼，建立持久化后长期潜伏，最终以隐蔽通道外传数据。
+    techniqueIds: [T1566, T1059, T1543, T1078, T1003, T1082, T1041, T1071, T1562]
+    expectedSignals:
+      - 定向钓鱼目标的点击与子进程创建
+      - 服务创建与配置变更
+      - 合法账号的异常时段使用
+      - 凭据转储行为
+      - 低频长时连接与压缩外传
+    validationCriteria:
+      - 钓鱼后落地执行能被关联到同一主机
+      - 服务创建类行为有配置维度告警
+      - 合法账号的异地/异常时段使用能被识别
+      - 外传行为能按数据量阈值告警
+    priority: 8
+
+  - id: HYP-INSIDER-003
+    name: 合法账号越权批量导出
+    profileId: PROF-INSIDER
+    description: 内部人员使用合法账号绕过边界批量导出数据，无明显恶意行为特征。
+    techniqueIds: [T1078, T1083, T1082, T1041]
+    expectedSignals:
+      - 账号在非常规时段的批量目录遍历
+      - 单账号读取量显著高于同侪
+      - 指向外部地址的批量传输
+    validationCriteria:
+      - 目录遍历与读取量能被按账号聚合
+      - 同侪基线能识别异常账号
+      - 批量外传有速率或总量阈值告警
+    priority: 7
+
+  - id: HYP-SUPPLY-004
+    name: 依赖投毒 → 部署时执行 → 持久化
+    profileId: PROF-SUPPLYCHAIN
+    description: 被污染的依赖在构建产物中带入后门逻辑，部署后执行并建立持久化。
+    techniqueIds: [T1190, T1059, T1547, T1053]
+    expectedSignals:
+      - 构建与部署流水线的异常外联
+      - 启动项或计划任务的新增
+    validationCriteria:
+      - 部署后新出现的自启动项能被记录并告警
+      - 计划任务创建能按主机聚合
+    priority: 6

@@ -1,0 +1,131 @@
+# 检测能力目录 —— 我方「已经能发现什么」的登记台账
+#
+# 口径：
+#   - 一条能力 = 一个 ATT&CK 技术号 + 一个检测模式 + 取数来源
+#   - mode 只有 LOG_ONLY / ALERT / BLOCK / ISOLATE 四档：
+#     只留痕（LOG_ONLY）不算覆盖——人没看就等于没有
+#   - tactics 写该能力实际盯住的战术；没写 = 视为覆盖该技术全部战术
+#   - 这份台账是**登记**，不是事实：登记了规则不等于规则真能命中
+#
+# 本仓不依赖 z-security-detect 的模型：宿主从 detect 仓导出规则时映射过来即可。
+
+capabilities:
+  - id: CAP-NET-001
+    title: 端口监听批量出现
+    technique: T1049
+    tactics: [Discovery]
+    mode: ALERT
+    dataSource: NETWORK
+    notes: 来自端点检测仓 DET-NET-001/002。
+
+  - id: CAP-CFG-001
+    title: 关键配置指纹变化
+    technique: T1543
+    tactics: [Persistence]
+    mode: ALERT
+    dataSource: CONFIG
+    notes: 来自端点检测仓 DET-CFG-001；只盯持久化维度，提权维度未覆盖。
+
+  - id: CAP-AUTH-001
+    title: 短时间多次认证失败
+    technique: T1110
+    tactics: [Credential Access]
+    mode: ALERT
+    dataSource: AUTH
+    notes: 来自端点检测仓 DET-AUTH-001。
+
+  - id: CAP-PROC-001
+    title: 用户执行可疑文件
+    technique: T1204
+    tactics: [Execution]
+    mode: ALERT
+    dataSource: PROCESS
+    notes: 来自端点检测仓 DET-PROC-001。
+
+  - id: CAP-PROC-002
+    title: 命令行执行采集
+    technique: T1059
+    tactics: [Execution]
+    mode: LOG_ONLY
+    dataSource: PROCESS
+    notes: 只采集不告警——这是最容易被误当成「已覆盖」的一档。
+
+  - id: CAP-MAIL-001
+    title: 钓鱼链接点击采集
+    technique: T1566
+    tactics: [Initial Access]
+    mode: ALERT
+    dataSource: NETWORK
+    notes: 邮件与代理侧联动。
+
+  - id: CAP-SVC-001
+    title: 服务创建采集
+    technique: T1543
+    tactics: [Persistence, Privilege Escalation]
+    mode: ALERT
+    dataSource: SERVICE
+    notes: 来自端点检测仓 DET-SVC-001。
+
+  - id: CAP-AUTH-002
+    title: 账号异地异常时段使用
+    technique: T1078
+    tactics: [Initial Access]
+    mode: ALERT
+    dataSource: LOGIN
+    notes: 只覆盖初始访问维度；该技术还涉及持久化与防御绕过，未覆盖。
+
+  - id: CAP-SCHED-001
+    title: 计划任务创建
+    technique: T1053
+    tactics: [Execution, Persistence]
+    mode: ALERT
+    dataSource: CONFIG
+    notes: 基线维度比对。
+
+  - id: CAP-AUTO-001
+    title: 自启动项新增
+    technique: T1547
+    tactics: [Persistence]
+    mode: ALERT
+    dataSource: CONFIG
+    notes: 基线仓变更比对。
+
+  - id: CAP-DEF-001
+    title: 防护被关闭
+    technique: T1562
+    tactics: [Defense Evasion]
+    mode: ALERT
+    dataSource: CONFIG
+    notes: 安全软件停用、审计关闭等。
+
+  - id: CAP-IMPACT-001
+    title: 批量文件加密
+    technique: T1486
+    tactics: [Impact]
+    mode: ALERT
+    dataSource: FILE
+    notes: 大量文件改名与熵值变化。
+
+  - id: CAP-IMPACT-002
+    title: 备份或恢复被抑制
+    technique: T1490
+    tactics: [Impact]
+    mode: ALERT
+    dataSource: PROCESS
+    notes: 删除影子副本、停止备份服务。
+
+  - id: CAP-DISC-001
+    title: 目录遍历采集
+    technique: T1083
+    tactics: [Discovery]
+    mode: LOG_ONLY
+    dataSource: FILE
+    notes: 只采集不告警。
+
+  - id: CAP-DISC-002
+    title: 系统信息采集
+    technique: T1082
+    tactics: [Discovery]
+    mode: LOG_ONLY
+    dataSource: PROCESS
+    notes: 只采集不告警。

@@ -1,0 +1,74 @@
+# 处置剧本库
+#
+# 口径：
+#   - 剧本是声明式的：顺序即语义（先取证、再隔离、最后封禁）
+#   - requireApproval=true 的动作在未获批时判 PENDING_APPROVAL，绝不代批
+#   - privileged 类型（断网/封禁/停服务/通知）本仓不执行，交宿主通道
+playbooks:
+  - id: PB-RANSOMWARE-001
+    title: 疑似勒索软件处置
+    description: 终端出现批量文件改写或加密行为时的标准处置顺序：先留证据，再隔离可疑文件，最后封禁外联地址并停用可疑服务。
+    steps:
+      - id: step-1
+        type: COLLECT_EVIDENCE
+        target: /tmp/suspect.bin
+        requireApproval: false
+        reversible: false
+      - id: step-2
+        type: QUARANTINE_FILE
+        target: /tmp/suspect.bin
+        requireApproval: false
+        reversible: true
+      - id: step-3
+        type: BLOCK_ADDRESS
+        target: 203.0.113.66
+        requireApproval: true
+        reversible: false
+      - id: step-4
+        type: ISOLATE_DEVICE
+        target: device-0001
+        requireApproval: true
+        reversible: false
+    references:
+      - MITRE ATT&CK · T1486 Data Encrypted for Impact
+
+  - id: PB-SUSPICIOUS-PROC-001
+    title: 可疑进程终止与取证
+    description: 检测仓报出可疑进程时的轻量处置：先留哈希证据，再终止进程。
+    steps:
+      - id: step-1
+        type: COLLECT_EVIDENCE
+        target: /usr/local/bin/suspect
+        requireApproval: false
+        reversible: false
+      - id: step-2
+        type: KILL_PROCESS
+        target: "12345"
+        parameters:
+          signal: TERM
+        requireApproval: false
+        reversible: false
+    references:
+      - MITRE ATT&CK · T1059 Command and Scripting Interpreter
+
+  - id: PB-PERSISTENCE-001
+    title: 可疑持久化项清理
+    description: 发现新增可疑服务时的处置：取证 → 停用服务（需宿主通道）→ 通知责任人。
+    steps:
+      - id: step-1
+        type: COLLECT_EVIDENCE
+        target: /etc/systemd/system/suspect.service
+        requireApproval: false
+        reversible: false
+      - id: step-2
+        type: DISABLE_SERVICE
+        target: suspect.service
+        requireApproval: true
+        reversible: false
+      - id: step-3
+        type: NOTIFY
+        target: oncall
+        requireApproval: false
+        reversible: false
+    references:
+      - MITRE ATT&CK · T1543 Create or Modify System Process

@@ -1,0 +1,15 @@
+# 内置样例调用记录（父级 principalId → 实际调用过的 action）。
+# 口径：授予 ≠ 使用；只有提供了记录的主体才评估「未使用/过宽」；
+#       未出现在本文件中的主体（如 iam-admin-bot）⇒ UNKNOWN / unassessable，不判未使用也不视为安全。
+usage:
+  iam-overpriv-app:
+    - s3:GetObject
+    - dynamodb:GetItem
+  iam-app-readonly:
+    - s3:GetObject
+    - s3:ListBucket
+  iam-batch-job:
+    - s3:GetObject
+  role-ops:
+    - ssm:StartSession
+    - ec2:DescribeInstances

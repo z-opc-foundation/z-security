@@ -1,0 +1,84 @@
+# 样例 findings（内置，8 条）—— 覆盖全部关键口径：
+#   F-001 逾期 OPEN（已过处置窗口仍是 OPEN）
+#   F-002 FIXED 待复测（已修复待复测 ≠ 关闭；dueAt 未到 ⇒ 不算逾期）
+#   F-003 ACCEPTED_RISK 未到期（有效例外，不判逾期；acceptedUntil 晚于评估日）
+#   F-004 ACCEPTED_RISK 已到期（acceptedUntil 已过 ⇒ 自动失效、有效状态回到 OPEN、判逾期）
+#   F-005 VERIFIED 按期（verifiedAt ≤ dueAt ⇒ 计入 SLA 达成分子）
+#   F-006 VERIFIED 逾期（verifiedAt > dueAt ⇒ 不逾期但 SLA 未达成）
+#   F-007 FALSE_POSITIVE（必须带原因；有效例外，不判逾期）
+#   F-008 UNKNOWN 未定级（漏洞目录里 cvss=null ⇒ dueAt 为空，不参与 SLA 分母）
+#
+# 时间是固定样例值（UTC ISO-8601）：以 2026-12-16 前后为评估日口径。
+findings:
+  - findingId: F-001
+    vulnId: CVE-2021-44228
+    assetId: public-web
+    status: OPEN
+    detectedAt: "2026-11-01T08:00:00Z"
+    dueAt: "2026-11-03T08:00:00Z"
+    note: 扫描器复报，尚未分诊（已过处置窗口）
+
+  - findingId: F-002
+    vulnId: CVE-2022-22965
+    assetId: payment-db
+    status: FIXED
+    detectedAt: "2026-11-10T08:00:00Z"
+    dueAt: "2026-12-30T08:00:00Z"
+    remediatedAt: "2026-11-18T06:00:00Z"
+    note: 已打补丁，待复测（FIXED 不等于关闭）
+
+  - findingId: F-003
+    vulnId: CVE-2023-35116
+    assetId: bastion
+    status: ACCEPTED_RISK
+    detectedAt: "2026-11-05T08:00:00Z"
+    dueAt: "2026-11-20T08:00:00Z"
+    acceptedUntil: "2027-06-30T00:00:00Z"
+    acceptedReason: 内网堡垒机，等下一维护窗口统一升级
+    note: 例外未到期
+
+  - findingId: F-004
+    vulnId: CVE-2020-11022
+    assetId: public-web
+    status: ACCEPTED_RISK
+    detectedAt: "2026-09-01T08:00:00Z"
+    dueAt: "2026-10-01T08:00:00Z"
+    acceptedUntil: "2026-11-20T00:00:00Z"
+    acceptedReason: 等待前端框架升级
+    note: 例外已到期，自动失效回到 OPEN（不静默续期）
+
+  - findingId: F-005
+    vulnId: CVE-2020-15250
+    assetId: dev-box
+    status: VERIFIED
+    detectedAt: "2026-11-02T08:00:00Z"
+    dueAt: "2027-03-02T08:00:00Z"
+    remediatedAt: "2026-11-20T08:00:00Z"
+    verifiedAt: "2026-11-25T08:00:00Z"
+    note: 按期复测通过
+
+  - findingId: F-006
+    vulnId: CVE-2022-22965
+    assetId: ci-runner
+    status: VERIFIED
+    detectedAt: "2026-09-15T08:00:00Z"
+    dueAt: "2026-10-15T08:00:00Z"
+    remediatedAt: "2026-10-20T08:00:00Z"
+    verifiedAt: "2026-10-25T08:00:00Z"
+    note: 复测通过但超出 SLA
+
+  - findingId: F-007
+    vulnId: CVE-2023-35116
+    assetId: dev-box
+    status: FALSE_POSITIVE
+    detectedAt: "2026-11-12T08:00:00Z"
+    dueAt: "2026-11-20T08:00:00Z"
+    falsePositiveReason: 版本指纹误报：实际依赖 2.15.3 已修复
+    note: 误报，关闭处置
+
+  - findingId: F-008
+    vulnId: VULN-INT-2024-001
+    assetId: payment-db
+    status: TRIAGED
+    detectedAt: "2026-11-28T08:00:00Z"
+    note: 缺 CVSS，待人工定级（未定级不参与 SLA 分母）

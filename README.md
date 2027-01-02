@@ -1,9 +1,7 @@
 # z-security
 
-> **数据安全线缝合层** —— 把 `z-security-sense` / `z-security-mask` / `z-security-watermark` / `z-security-audit` 四个独立能力仓缝合成一条流水线：场景 → 策略 → **识别 → 脱敏 → 水印 → 审计**。
-> 边界一句话：**只做缝合（编排与拦截判定），不自己实现四个引擎的算法。**
-
-安全线四层能力栈的**缝合层**（业务方只报场景码）。同族：`z-security-sense` · `z-security-mask` · `z-security-watermark` · `z-security-audit`。
+> **安全线单服务 Monorepo** —— 2027-01-02 起原 19 个独立安全能力仓全部收口为 `z-security` 的 Maven 子模块：`z-security-web` 一个进程统一承载数据安全四段流水线（**识别 → 脱敏 → 水印 → 审计**）与全部 15 个安全能力模块的管控面/API，对外只发布 `z-security` 一个部署单元。
+> 边界一句话：编排层仍只做缝合（编排与拦截判定），各能力算法保留在对应子模块内。
 
 立项文档：lead `002_项目需求/001_特性需求/015_z-security_数据安全线`。
 
@@ -17,10 +15,10 @@
 | 坐标 | `com.zifang:z-security`，版本 `1.0.0` |
 | parent | `io.github.yuku123:z-boot-parent:1.2.6`（Java 17 / Spring Boot 3.3.13 火车） |
 | 包名 | `com.zifang.z.security.core.*` |
-| 依赖 | `z-security-sense-web` · `z-security-mask-web` · `z-security-watermark-web` · `z-security-audit-web`（**引入四引擎 `-web` 完整模块**：各引擎自带引擎装配与自己的数据源/`sqlSessionFactory` 工厂）· `z-util-strategy`（策略决策联动）· `z-etl-core`（数据计算联动） |
+| 依赖 | 数据安全四引擎 `z-security-{sense,mask,watermark,audit}-web`（自带引擎装配与各自数据源/`sqlSessionFactory` 工厂）· 二期 15 个安全能力 `-web` 模块（由 `SecurityLineWebConfig` 统一导入控制器/自动装配）· `z-util-strategy`（策略决策联动）· `z-etl-core`（数据计算联动） |
 | 端口 | 8098 |
 | 发布 | **不发 Maven Central**（`maven.deploy.skip=true`，同 z-biz） |
-| 模块 | `z-security-core` · `z-security-starter` · `z-security-web` |
+| 模块 | 主服务：`z-security-core` · `z-security-starter` · `z-security-web`；数据安全四引擎子模块：`z-security-audit` · `z-security-mask` · `z-security-sense` · `z-security-watermark`；终端/AI/云/合规等 15 个能力子模块：`z-security-baseline` · `z-security-cloud` · `z-security-compliance` · `z-security-detect` · `z-security-forensics` · `z-security-llm` · `z-security-network` · `z-security-redteam` · `z-security-response` · `z-security-secret` · `z-security-supplychain` · `z-security-telemetry` · `z-security-threatintel` · `z-security-threatmodel` · `z-security-vuln` |
 
 ## 🎯 能力清单
 
@@ -420,7 +418,7 @@ Spring 侧有容错；本仓 web 的 imports 曾有真实斜杠笔误且管控�
 <!-- z-opc-foundation-sibling-registry:v1 -->
 ## 🔗 兄弟仓全景（z-opc-foundation 组织）
 
-本仓隶属于 [z-opc-foundation](https://github.com/orgs/z-opc-foundation/repositories) 组织——一人公司基座的全部自研件（现存 93 仓，含私有仓；口径 2026-12-30 实读 lead 兄弟仓清单）。
+本仓隶属于 [z-opc-foundation](https://github.com/orgs/z-opc-foundation/repositories) 组织——一人公司基座的全部自研件。**2027-01-02 安全线收口**：原 19 个独立安全能力仓已迁入 [z-trash](https://github.com/z-trash) archived，并成为本仓 Maven 子模块；下表安全线旧仓条目仅留历史索引。
 > 产品成线后迁出本组织的仓（z-biz-erp / z-biz-rpa 迁入 [z-biz](https://github.com/orgs/z-biz) 组织）不在本清单内；已退役仓（z-agent-proxy / z-kb / z-ontology）迁至 [z-trash](https://github.com/z-trash) 组织 archived 只读。总清单权威持有处在 [z-opc-foundation-lead](https://github.com/z-opc-foundation/z-opc-foundation-lead) `008_组织规范/005_兄弟仓清单.md`。
 
 | 仓 | 一句话说明 |
@@ -486,7 +484,7 @@ Spring 侧有容错；本仓 web 的 imports 曾有真实斜杠笔误且管控�
 | [z-schedule](https://github.com/z-opc-foundation/z-schedule) | 分布式任务调度中枢（对标 XXL-Job）——选主 + 时间环排期，starter 嵌入宿主 |
 | [z-script](https://github.com/z-opc-foundation/z-script) | 多 DSL 脚本平台 + Mock 平台——沙箱执行/版本灰度/可注册 MCP Tool，starter 内嵌 |
 | [z-search](https://github.com/z-opc-foundation/z-search) | 自研 Java 17 全文检索与分析引擎——ES 风格 REST API + 控制台 |
-| [z-security](https://github.com/z-opc-foundation/z-security) | 安全线缝合层（原名 z-biz-security，2026-12-15 正名）——场景化策略注册 + 四段流水线缝合与拦截判定 **（本仓）** |
+| [z-security](https://github.com/z-opc-foundation/z-security) | **安全线单服务 Monorepo（本仓）**——原名 z-biz-security，2026-12-15 正名；2027-01-02 收口原 19 个安全独立仓为子模块，单进程提供四段流水线 + 全部 15 个安全能力管控面 |
 | [z-security-audit](https://github.com/z-opc-foundation/z-security-audit) | 审计与合规留痕（数据安全线留痕段）——事件模型 + 哈希链 + 事件出口 SPI + 留存期策略（原 z-audit，2026-12-21 核实 org 内已更名） |
 | [z-security-baseline](https://github.com/z-opc-foundation/z-security-baseline) | 终端基线合规引擎（终端安全线预防面）——规则库 + 只读探针 + 判定 + 评分 + 报告 + CLI |
 | [z-security-cloud](https://github.com/z-opc-foundation/z-security-cloud) | 云安全态势与权限治理工作台（安全线云原生面）——CSPM 配置检查 + CIEM 权限治理 + 暴露路径 |

@@ -1,0 +1,24 @@
+# z-security-network 管控面配置
+#
+# 端口可用环境变量 Z_SECURITY_NETWORK_SERVER_PORT 覆盖（默认 8112）。
+# 本模块只读推演：不连库、不写盘，仅基于内置样例规则表做策略审计与首条命中匹配。
+
+server:
+  port: ${Z_SECURITY_NETWORK_SERVER_PORT:8112}
+
+spring:
+  application:
+    name: z-security-network-web
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.zifang.z.security.network: INFO

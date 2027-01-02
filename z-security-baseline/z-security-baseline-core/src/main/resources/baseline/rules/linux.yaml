@@ -1,0 +1,275 @@
+# Linux 终端基线规则库
+#
+# 口径：
+#   - 规则只做「只读取事实 + 判定」，不含任何处置动作（处置归 z-security-response）
+#   - 事实取不到（文件不存在/键未配置/命令缺失）判 UNKNOWN，不判 FAIL
+#   - references 只写「标准名 + 控制域」，不写精确条款号（条款号随标准版本漂移，会变成假引用）
+rules:
+  - id: LIN-SSH-001
+    title: 禁止 root 直接远程登录
+    os: linux
+    severity: HIGH
+    category: 加固
+    kind: file_config
+    target: /etc/ssh/sshd_config|PermitRootLogin
+    expect: notEquals:yes
+    remediation: 在 /etc/ssh/sshd_config 设置 PermitRootLogin no，改完 systemctl reload sshd；运维账号走 sudo 提权，不给 root 直连。
+    references:
+      - CIS Linux Benchmark · SSH 服务配置
+      - 等保2.0 三级 · 身份鉴别
+
+  - id: LIN-SSH-002
+    title: 禁用 SSH 口令认证
+    os: linux
+    severity: HIGH
+    category: 加固
+    kind: file_config
+    target: /etc/ssh/sshd_config|PasswordAuthentication
+    expect: notEquals:yes
+    remediation: 设置 PasswordAuthentication no，改用密钥认证（AuthorizedKeysFile），改完 systemctl reload sshd 并保留一个已登录会话防锁死。
+    references:
+      - CIS Linux Benchmark · SSH 服务配置
+      - 等保2.0 三级 · 身份鉴别
+
+  - id: LIN-SSH-003
+    title: SSH 最大认证尝试次数不超过 3 次
+    os: linux
+    severity: MEDIUM
+    category: 加固
+    kind: file_config
+    target: /etc/ssh/sshd_config|MaxAuthTries
+    expect: max:3
+    remediation: 设置 MaxAuthTries 3，限制单次连接的暴力破解尝试次数。
+    references:
+      - CIS Linux Benchmark · SSH 服务配置
+
+  - id: LIN-SSH-004
+    title: SSH 应限定允许登录的账号
+    os: linux
+    severity: MEDIUM
+    category: 权限
+    kind: file_config
+    target: /etc/ssh/sshd_config|AllowUsers
+    expect: present
+    remediation: 设置 AllowUsers 明确允许登录的账号/组，禁止「谁能连上就放行」。
+    references:
+      - CIS Linux Benchmark · SSH 服务配置
+      - 等保2.0 三级 · 访问控制
+
+  - id: LIN-SSH-005
+    title: root 账户不得为空口令
+    os: linux
+    severity: HIGH
+    category: 权限
+    kind: command
+    target: "awk -F: '$1==\"root\" && ($2==\"\" || $2==\"!\") {print \"EMPTY_ROOT_PASSWORD\"}' /etc/passwd"
+    expect: notContains:EMPTY_ROOT_PASSWORD
+    remediation: passwd root 锁定或设置强口令；服务账号一律用 nologin / 锁定口令。
+    references:
+      - CIS Linux Benchmark · 账户策略
+      - 等保2.0 三级 · 身份鉴别
+
+  - id: LIN-FILE-001
+    title: 口令影子文件权限应为 600
+    os: linux
+    severity: HIGH
+    category: 权限
+    kind: file_mode
+    target: /etc/shadow
+    expect: equals:600
+    remediation: chmod 600 /etc/shadow && chown root:root /etc/shadow，口令散列不允许任何非 root 读取。
+    references:
+      - CIS Linux Benchmark · 文件权限
+
+  - id: LIN-FILE-002
+    title: 账户信息文件权限应为 644
+    os: linux
+    severity: MEDIUM
+    category: 权限
+    kind: file_mode
+    target: /etc/passwd
+    expect: equals:644
+    remediation: chmod 644 /etc/passwd，口令散列在 shadow，不应随 passwd 一起放宽。
+    references:
+      - CIS Linux Benchmark · 文件权限
+
+  - id: LIN-FILE-003
+    title: 用户组信息文件权限应为 644
+    os: linux
+    severity: LOW
+    category: 权限
+    kind: file_mode
+    target: /etc/group
+    expect: equals:644
+    remediation: chmod 644 /etc/group；组内成员信息属可公开范围，不应更宽也不应更严导致服务异常。
+    references:
+      - CIS Linux Benchmark · 文件权限
+
+  - id: LIN-KRN-001
+    title: 内核应禁止暴露内核指针
+    os: linux
+    severity: MEDIUM
+    category: 加固
+    kind: file_config
+    target: /proc/sys/kernel/kptr_restrict
+    expect: equals:1
+    remediation: sysctl -w kernel.kptr_restrict=1 并写进 /etc/sysctl.d/ 持久化，抬高内核信息泄露的利用门槛。
+    references:
+      - CIS Linux Benchmark · 内核参数加固
+
+  - id: LIN-KRN-002
+    title: 内核应限制 dmesg 读取范围
+    os: linux
+    severity: MEDIUM
+    category: 加固
+    kind: file_config
+    target: /proc/sys/kernel/dmesg_restrict
+    expect: equals:1
+    remediation: sysctl -w kernel.dmesg_restrict=1 并持久化，阻止普通用户读取内核环形缓冲区。
+    references:
+      - CIS Linux Benchmark · 内核参数加固
+
+  - id: LIN-KRN-003
+    title: 跨进程跟踪限制不应为 0
+    os: linux
+    severity: MEDIUM
+    category: 加固
+    kind: file_config
+    target: /proc/sys/kernel/yama/ptrace_scope
+    expect: min:1
+    remediation: sysctl -w kernel.yama.ptrace_scope=1 并持久化，禁止普通用户跨用户 ptrace 他人进程。
+    references:
+      - CIS Linux Benchmark · 内核参数加固
+
+  - id: LIN-SVC-001
+    title: 不应运行 rpcbind 服务
+    os: linux
+    severity: MEDIUM
+    category: 服务
+    kind: process
+    target: rpcbind
+    expect: notEquals:running
+    remediation: systemctl disable --now rpcbind；确有 NFS 需求时按最小面开放。
+    references:
+      - CIS Linux Benchmark · 无需服务
+
+  - id: LIN-SVC-002
+    title: 不应运行 avahi-daemon 服务
+    os: linux
+    severity: LOW
+    category: 服务
+    kind: process
+    target: avahi-daemon
+    expect: notEquals:running
+    remediation: systemctl disable --now avahi-daemon；不需要 mDNS 自动发现即可关闭。
+    references:
+      - CIS Linux Benchmark · 无需服务
+
+  - id: LIN-SVC-003
+    title: 不应运行 cups 打印服务
+    os: linux
+    severity: LOW
+    category: 服务
+    kind: process
+    target: cups
+    expect: notEquals:running
+    remediation: systemctl disable --now cups；无本地打印需求即关闭。
+    references:
+      - CIS Linux Benchmark · 无需服务
+
+  - id: LIN-SVC-004
+    title: 不应运行 telnet 服务
+    os: linux
+    severity: MEDIUM
+    category: 服务
+    kind: process
+    target: telnetd
+    expect: notEquals:running
+    remediation: systemctl disable --now telnet.socket，改用 ssh；明文协议不得在生产开。
+    references:
+      - CIS Linux Benchmark · 无需服务
+
+  - id: LIN-PORT-001
+    title: 不应监听 telnet 端口 23
+    os: linux
+    severity: MEDIUM
+    category: 网络
+    kind: command
+    target: lsof -nP -iTCP:23 -sTCP:LISTEN 2>/dev/null
+    expect: notContains:LISTEN
+    remediation: 停掉占用进程或改用 ssh；确需对外的端口走防火墙白名单。
+    references:
+      - CIS Linux Benchmark · 网络配置
+
+  - id: LIN-PORT-002
+    title: 不应监听 ftp 端口 21
+    os: linux
+    severity: MEDIUM
+    category: 网络
+    kind: command
+    target: lsof -nP -iTCP:21 -sTCP:LISTEN 2>/dev/null
+    expect: notContains:LISTEN
+    remediation: 停掉 ftp 监听，改用 sftp；文件传输不落明文协议。
+    references:
+      - CIS Linux Benchmark · 网络配置
+
+  - id: LIN-PORT-003
+    title: 不应对外监听远程桌面端口 3389
+    os: linux
+    severity: LOW
+    category: 网络
+    kind: command
+    target: lsof -nP -iTCP:3389 -sTCP:LISTEN 2>/dev/null
+    expect: notContains:LISTEN
+    remediation: 关闭或限制远程桌面来源（确有运维需求时收敛到跳板机与白名单）。
+    references:
+      - CIS Linux Benchmark · 网络配置
+
+  - id: LIN-AUD-001
+    title: 审计服务 auditd 应处于运行状态
+    os: linux
+    severity: HIGH
+    category: 审计
+    kind: process
+    target: auditd
+    expect: equals:running
+    remediation: systemctl enable --now auditd；审计日志是事后追溯与等保测评的硬证据。
+    references:
+      - CIS Linux Benchmark · 系统审计
+      - 等保2.0 三级 · 安全审计
+
+  - id: LIN-TIME-001
+    title: 时间同步服务应处于运行状态
+    os: linux
+    severity: MEDIUM
+    category: 运维
+    kind: command
+    target: systemctl is-active chronyd 2>/dev/null || systemctl is-active systemd-timesyncd 2>/dev/null
+    expect: equals:active
+    remediation: 启用 chronyd 或 systemd-timesyncd；时间漂移会直接毁掉日志时间线与证书校验。
+    references:
+      - CIS Linux Benchmark · 时间同步
+
+  - id: LIN-FW-001
+    title: 主机防火墙应处于启用状态
+    os: linux
+    severity: MEDIUM
+    category: 网络
+    kind: command
+    target: systemctl is-active ufw 2>/dev/null || systemctl is-active firewalld 2>/dev/null
+    expect: equals:active
+    remediation: 启用 ufw 或 firewalld 并配置默认拒绝入站；云环境另由安全组兜底。
+    references:
+      - CIS Linux Benchmark · 防火墙配置
+
+  - id: LIN-SUID-001
+    title: SUID 程序清单（现状采集）
+    os: linux
+    severity: LOW
+    category: 权限
+    kind: inventory
+    target: find /usr /bin /sbin -perm -4000 -type f 2>/dev/null | head -50
+    expect: inventory
+    remediation: 逐个核对清单内程序是否确需 SUID（SUID 程序一旦有漏洞即可本地提权），多余即 chmod u-s。
+    references:
+      - CIS Linux Benchmark · 文件权限

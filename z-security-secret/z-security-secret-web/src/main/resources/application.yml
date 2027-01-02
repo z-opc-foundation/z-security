@@ -1,0 +1,24 @@
+# z-security-secret 管控面配置
+#
+# 端口可用环境变量 Z_SECURITY_SECRET_SERVER_PORT 覆盖（默认 8113）。
+# 本模块只读管控面：不连库、不写盘、不联网，仅基于内置样例做凭据泄露推演。
+
+server:
+  port: ${Z_SECURITY_SECRET_SERVER_PORT:8113}
+
+spring:
+  application:
+    name: z-security-secret-web
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.zifang.z.security.secret: INFO

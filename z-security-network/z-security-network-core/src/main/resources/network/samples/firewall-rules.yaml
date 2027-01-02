@@ -1,0 +1,16 @@
+# 内置样例规则表：刻意包含全放行 / 管理端口暴露 / 遮蔽 / 冗余 / 无日志 / 分段违规等
+# 顺序即语义（首条命中即停）；缺省策略未声明（UNKNOWN）⇒ 不假设 deny。
+defaultPolicy: UNKNOWN
+rules:
+  - {ruleId: R-01, order: 1, name: 互联网 HTTP 入 DMZ, fromZone: internet, toZone: dmz, src: any, dst: 10.10.0.0/24, protocol: TCP, ports: "80", action: ALLOW, enabled: true, log: true}
+  - {ruleId: R-02, order: 2, name: 互联网 HTTPS 入 DMZ, fromZone: internet, toZone: dmz, src: any, dst: 10.10.0.0/24, protocol: TCP, ports: "443", action: ALLOW, enabled: true, log: true}
+  - {ruleId: R-03, order: 3, name: 互联网 SSH 入 DMZ（问题：管理端口暴露 + 无日志）, fromZone: internet, toZone: dmz, src: any, dst: 10.10.0.0/24, protocol: TCP, ports: "22", action: ALLOW, enabled: true, log: false}
+  - {ruleId: R-04, order: 4, name: DMZ 到内网应用端口, fromZone: dmz, toZone: internal, src: 10.10.0.0/24, dst: 10.20.0.0/24, protocol: TCP, ports: "8080", action: ALLOW, enabled: true, log: true}
+  - {ruleId: R-05, order: 5, name: 内网到数据区 PostgreSQL, fromZone: internal, toZone: database, src: 10.20.0.0/24, dst: 10.30.0.0/24, protocol: TCP, ports: "5432", action: ALLOW, enabled: true, log: true}
+  - {ruleId: R-06, order: 6, name: DMZ 到数据区 MySQL（问题：分段违规 + 无日志）, fromZone: dmz, toZone: database, src: 10.10.0.0/24, dst: 10.30.0.0/24, protocol: TCP, ports: "3306", action: ALLOW, enabled: true, log: false}
+  - {ruleId: R-07, order: 7, name: 互联网直连数据区 MySQL（问题：管理端口暴露 + 分段违规）, fromZone: internet, toZone: database, src: any, dst: 10.30.0.0/24, protocol: TCP, ports: "3306", action: ALLOW, enabled: true, log: true}
+  - {ruleId: R-08, order: 8, name: 拒绝某测试网段访问 HTTP（问题：被 R-01 完全遮蔽）, fromZone: internet, toZone: dmz, src: 10.99.0.0/24, dst: 10.10.0.0/24, protocol: TCP, ports: "80", action: DENY, enabled: true, log: true}
+  - {ruleId: R-09, order: 9, name: 某办公网段访问 HTTP（问题：被 R-01 覆盖 ⇒ 冗余）, fromZone: internet, toZone: dmz, src: 10.1.0.0/16, dst: 10.10.0.0/24, protocol: TCP, ports: "80", action: ALLOW, enabled: true, log: true}
+  - {ruleId: R-10, order: 10, name: 内网到管理区 SSH 只记日志, fromZone: internal, toZone: management, src: 10.20.0.0/24, dst: 10.90.0.0/24, protocol: TCP, ports: "22", action: LOG, enabled: true, log: true}
+  - {ruleId: R-11, order: 11, name: 管理区到内网 SSH, fromZone: management, toZone: internal, src: 10.90.0.0/24, dst: 10.20.0.0/24, protocol: TCP, ports: "22", action: ALLOW, enabled: true, log: true}
+  - {ruleId: R-12, order: 12, name: 兜底全放行（问题：any->any 全协议全端口）, fromZone: internet, toZone: internal, src: any, dst: any, protocol: ANY, ports: "any", action: ALLOW, enabled: true, log: false}

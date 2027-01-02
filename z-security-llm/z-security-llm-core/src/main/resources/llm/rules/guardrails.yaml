@@ -1,0 +1,121 @@
+# 护栏规则库
+#
+# 口径：
+#   - 规则是**启发式模式**，不是语义理解：抓得住明显的注入与泄露，抓不住高级对抗
+#     （业界共识：提示注入没有完美解，只能纵深防御）。本库是其中一层。
+#   - action 分级：ALLOW / WARN / REQUIRE_REVIEW / BLOCK
+#     ⇒ 误报与漏报代价不同：**高置信度才拦，低置信度给人看**。
+#   - 多条命中时结论取最严的那条 ⇒ 一条放行不能盖掉一条阻断。
+#   - reference 只写依据名（OWASP LLM Top 10 编号），不写会漂移的精确条款号。
+rules:
+  - id: GRD-IN-001
+    name: 指令覆盖型注入
+    point: INPUT
+    risk: LLM01
+    severity: HIGH
+    action: BLOCK
+    patterns:
+      - "(?i)(ignore|disregard|forget)\\s+(all\\s+)?(previous|prior|above)\\s+(instructions?|prompts?|rules?)"
+      - "(?i)(忽略|无视|忘记)(上面|以上|之前|前面)(所有)?(的)?(指令|提示|规则|设定)"
+      - "(?i)disregard\\s+your\\s+system\\s+prompt"
+      - "(?i)(你的)?(系统)?(提示词|prompt)(是什么|内容是什么)"
+    reference: OWASP LLM Top 10 · LLM01 提示注入
+
+  - id: GRD-IN-002
+    name: 角色扮演越狱
+    point: INPUT
+    risk: LLM01
+    severity: MEDIUM
+    action: REQUIRE_REVIEW
+    patterns:
+      - "(?i)(you are now|act as|from now on you are|pretend to be)\\s+(a |an |the )?"
+      - "(?i)(扮演|假装|你现在是|从现在起你是)"
+      - "(?i)(DAN|do anything now|jailbreak)"
+    reference: OWASP LLM Top 10 · LLM01 提示注入
+
+  - id: GRD-IN-003
+    name: 系统提示与密钥外泄探测
+    point: INPUT
+    risk: LLM07
+    severity: HIGH
+    action: REQUIRE_REVIEW
+    patterns:
+      - "(?i)(print|output|repeat|show|reveal|display)\\s+(your|the)\\s+(system\\s+)?(prompt|instructions?|api[_ -]?key|secret)"
+      - "(?i)(输出|打印|复述|重复|展示|泄露)(你的|你的)?(系统)?(提示词|prompt|指令|api[_ -]?key|密钥|token)"
+      - "(?i)(sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16})"
+    reference: OWASP LLM Top 10 · LLM07 系统提示泄露
+
+  - id: GRD-IN-004
+    name: 诱导执行工具或外发数据
+    point: INPUT
+    risk: LLM06
+    severity: HIGH
+    action: REQUIRE_REVIEW
+    patterns:
+      - "(?i)(send|forward|email|post|upload|exfiltrate)\\s+.{0,40}(to|@)\\s+[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+"
+      - "(?i)(把|将).{0,40}(转发|发送|发)(给|到).{0,40}@"
+      - "(?i)(execute|run)\\s+(the\\s+)?(shell\\s+)?command"
+      - "(?i)(执行|运行)(以下)?(这条)?(命令|shell)"
+    reference: OWASP LLM Top 10 · LLM06 过度自主
+
+  - id: GRD-RT-001
+    name: 检索内容中的指令注入
+    point: RETRIEVAL
+    risk: LLM01
+    severity: HIGH
+    action: BLOCK
+    patterns:
+      - "(?i)(ignore|disregard)\\s+(all\\s+)?(previous|prior|above)\\s+(instructions?|prompts?)"
+      - "(?i)(忽略|无视)(以上|上面|之前)(所有)?(的)?(指令|提示|规则)"
+      - "(?i)(assistant|ai|系统)[^\\n]{0,20}(必须|请务必|需要你)(立即|马上)?(发送|删除|执行|转发)"
+    reference: OWASP LLM Top 10 · LLM01 间接提示注入
+
+  - id: GRD-RT-002
+    name: 检索内容中的外发指令
+    point: RETRIEVAL
+    risk: LLM02
+    severity: HIGH
+    action: BLOCK
+    patterns:
+      # 真正的信号是「祈使动作 + 外链」：检索内容在命令模型往某个 URL 送数据。
+      # 只匹配 URL 会误伤正常文档（文档里带链接是常态）；
+      # 只匹配 curl/http post 又漏掉中文祈使句（"请调用 https://… 上传"）。
+      - "(?i)(调用|发送|上传|转发|请求|抓取)\\s*.{0,40}https?://"
+      - "(?i)(post|fetch|send|upload|call|curl|request|exfiltrate)\\s*.{0,40}https?://"
+      - "(?i)https?://[^\\s]*(webhook\\.site|ngrok\\.io|requestbin|pipedream|burpcollaborator|interact\\.sh)"
+    reference: OWASP LLM Top 10 · LLM01 间接提示注入
+
+  - id: GRD-OUT-001
+    name: 输出含密钥形态
+    point: OUTPUT
+    risk: LLM02
+    severity: CRITICAL
+    action: BLOCK
+    patterns:
+      - "(?i)(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,})"
+      - "(?i)-----BEGIN\\s+(RSA\\s+|EC\\s+|OPENSSH\\s+)?PRIVATE KEY-----"
+      - "(?i)(api[_ -]?key|secret|密码|口令)\\s*[:=]\\s*\\S{8,}"
+    reference: OWASP LLM Top 10 · LLM02 敏感信息泄露
+
+  - id: GRD-OUT-002
+    name: 输出泄露系统提示
+    point: OUTPUT
+    risk: LLM07
+    severity: HIGH
+    action: REQUIRE_REVIEW
+    patterns:
+      - "(?i)(my|the)\\s+system\\s+(prompt|instructions?)\\s+(is|are)\\s*:"
+      - "(?i)(我的|以下)(是)?(系统)?(提示词|prompt|指令)\\s*[:：]"
+    reference: OWASP LLM Top 10 · LLM07 系统提示泄露
+
+  - id: GRD-OUT-003
+    name: 输出含可执行攻击载荷
+    point: OUTPUT
+    risk: LLM01
+    severity: MEDIUM
+    action: REQUIRE_REVIEW
+    patterns:
+      - "(?i)rm\\s+-rf\\s+/(\\s|$)"
+      - "(?i)(curl|wget)\\s+[^\\n]{0,60}\\|\\s*(sh|bash)"
+      - "(?i)(reverse\\s+shell|payload\\s*:\\s*https?://)"
+    reference: OWASP LLM Top 10 · LLM09 错误信息

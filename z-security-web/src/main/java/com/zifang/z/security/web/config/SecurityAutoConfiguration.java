@@ -22,8 +22,9 @@ import org.springframework.context.annotation.Bean;
  * <p>宿主引用本仓时：只想嵌入编排引擎 ⇒ 依赖 {@code z-security-starter}（轻，无 web 面）；
  * 想跑完整管控面 ⇒ 依赖 {@code z-security-web}（它传递带上 starter）。
  *
- * <p>⚠️ 本装配**不扫描**包树（无 {@code @ComponentScan}）—— 跨域交互按组织口径走 HTTP 边界，
- * 不把别人的 jar 拖进本仓上下文。
+ * <p>⚠️ 本装配**不扫描**包树（无 {@code @ComponentScan}）—— 2027-01-02 安全线收口后，
+ * 15 个安全能力子模块由同包的 {@code SecurityLineWebConfig} 显式 {@code @Import} 控制器与自动装配，
+ * 不做跨包组件扫描。
  *
  * @author zifang
  */

@@ -1,0 +1,188 @@
+# 内置样例快照 —— 全部虚构（账号 111122223333，域名 example.internal），不连任何云 API。
+# 有意包含：root 无 MFA / 长期 access key / 管理员通配策略 / 过宽策略 / 信任域 *
+#          公网桶 / 合规桶 / 缺字段桶 / 0.0.0.0/0:22 + 全端口安全组 / 仅 443 安全组
+#          问题 Pod / 合规 Pod / 缺字段 Pod / 缺 owner 标签资源
+provider: AWS
+accountId: "111122223333"
+capturedAt: "2026-11-01T00:00:00Z"
+
+resources:
+  # ---------------- IAM ----------------
+  - id: acct-root
+    type: IAM
+    name: root-account
+    attributes:
+      principalType: ROOT
+      mfaEnabled: false
+      accessKeyAgeDays: 120
+    tags: {owner: security-team}
+
+  - id: iam-admin-bot
+    type: IAM
+    name: admin-bot
+    attributes:
+      principalType: USER
+      mfaEnabled: true
+      accessKeyAgeDays: 10
+      policies:
+        - name: administrator-access
+          actions: ["*:*"]
+          resources: ["*"]
+    tags: {owner: platform-team}
+
+  - id: iam-overpriv-app
+    type: IAM
+    name: overpriv-app
+    attributes:
+      principalType: USER
+      mfaEnabled: true
+      accessKeyAgeDays: 20
+      policies:
+        - name: app-wide
+          actions: ["s3:*", "dynamodb:*"]
+          resources: ["*"]
+    tags: {owner: app-team}
+
+  - id: iam-app-readonly
+    type: IAM
+    name: app-readonly
+    attributes:
+      principalType: USER
+      mfaEnabled: true
+      accessKeyAgeDays: 15
+      policies:
+        - name: app-read
+          actions: ["s3:GetObject", "s3:ListBucket"]
+          resources: ["arn:aws:s3:::app-logs-prod/*"]
+    tags: {owner: app-team}
+
+  - id: iam-batch-job
+    type: IAM
+    name: batch-job
+    attributes:
+      principalType: USER
+      mfaEnabled: true
+      accessKeyAgeDays: 40
+      policies:
+        - name: batch
+          actions: ["s3:GetObject", "s3:PutObject", "sqs:SendMessage", "dynamodb:PutItem", "dynamodb:Query"]
+          resources: ["arn:aws:s3:::app-logs-prod/*", "arn:aws:sqs:us-east-1:111122223333:jobs"]
+    tags: {owner: data-team}
+
+  - id: role-ops
+    type: IAM
+    name: ops-role
+    attributes:
+      principalType: ROLE
+      trustPrincipal: "*"
+      assumeFromAny: true
+      policies:
+        - name: ops-ssm
+          actions: ["ssm:StartSession", "ec2:DescribeInstances"]
+          resources: ["arn:aws:ec2:us-east-1:111122223333:instance/*", "arn:aws:ssm:us-east-1:111122223333:document/*"]
+    tags: {owner: platform-team}
+
+  # ---------------- STORAGE ----------------
+  - id: s3-public-demo
+    type: STORAGE
+    name: public-demo-bucket
+    attributes:
+      publicAcl: true
+      publicAccessBlock: false
+      encryption: false
+      logEnabled: false
+    tags: {env: dev}
+
+  - id: s3-app-logs
+    type: STORAGE
+    name: app-logs-prod
+    attributes:
+      publicAcl: false
+      publicAccessBlock: true
+      encryption: true
+      logEnabled: true
+    tags: {owner: platform-team}
+
+  - id: s3-unknown-bucket
+    type: STORAGE
+    name: archive-unknown
+    attributes:
+      publicAcl: false
+      # publicAccessBlock / encryption / logEnabled 快照未声明 ⇒ 对应检查记 UNKNOWN（不判合规）
+    tags: {owner: data-team}
+
+  # ---------------- NETWORK（安全组） ----------------
+  - id: sg-bastion-open
+    type: NETWORK
+    name: sg-bastion-open
+    attributes:
+      kind: SECURITY_GROUP
+      attachedTo: [ec2-bastion]
+      ingress:
+        - {protocol: tcp, portFrom: 22, portTo: 22, cidr: "0.0.0.0/0", action: ALLOW}
+        - {protocol: tcp, portFrom: 0, portTo: 65535, cidr: "0.0.0.0/0", action: ALLOW}
+    tags: {owner: platform-team}
+
+  - id: sg-web-https
+    type: NETWORK
+    name: sg-web-https
+    attributes:
+      kind: SECURITY_GROUP
+      attachedTo: [ec2-web]
+      ingress:
+        - {protocol: tcp, portFrom: 443, portTo: 443, cidr: "0.0.0.0/0", action: ALLOW}
+    tags: {owner: platform-team}
+
+  # ---------------- COMPUTE ----------------
+  - id: ec2-bastion
+    type: COMPUTE
+    name: bastion
+    attributes:
+      instanceType: t3.micro
+      roleId: role-ops
+      securityGroups: [sg-bastion-open]
+    tags: {owner: platform-team}
+
+  - id: ec2-web
+    type: COMPUTE
+    name: web-front
+    attributes:
+      instanceType: t3.small
+      securityGroups: [sg-web-https]
+    tags: {owner: platform-team}
+
+  # ---------------- POD ----------------
+  - id: pod-legacy-debug
+    type: POD
+    name: legacy-debug
+    attributes:
+      privileged: true
+      runAsNonRoot: false
+      hostNetwork: true
+      hostPid: true
+      allowPrivilegeEscalation: true
+      image: "registry.example.internal/debug:latest"
+      capabilities: ["SYS_ADMIN"]
+      resourceLimits: null
+    tags: {owner: platform-team}
+
+  - id: pod-api
+    type: POD
+    name: api
+    attributes:
+      privileged: false
+      runAsNonRoot: true
+      hostNetwork: false
+      hostPid: false
+      allowPrivilegeEscalation: false
+      image: "registry.example.internal/api:1.4.2"
+      resourceLimits: {cpu: "500m", memory: "512Mi"}
+    tags: {owner: app-team}
+
+  - id: pod-incomplete
+    type: POD
+    name: worker-incomplete
+    attributes:
+      image: "registry.example.internal/worker:2.1.0"
+      # 安全上下文与 resourceLimits 字段缺失 ⇒ 对应检查记 UNKNOWN（不判合规）
+    tags: {owner: data-team}

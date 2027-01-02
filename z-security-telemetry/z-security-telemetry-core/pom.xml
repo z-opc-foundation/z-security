@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.yuku123</groupId>
+        <artifactId>z-security-telemetry</artifactId>
+        <version>${revision}</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>z-security-telemetry-core</artifactId>
+    <name>终端采集与遥测引擎 :: core</name>
+    <packaging>jar</packaging>
+
+    <description>终端采集与遥测引擎：规则模型 + 规则库装载 + 探针 SPI + 检查执行 + 评分 + 报告（core：领域模型 + 领域服务，**业务方不直接 import**）</description>
+
+    <dependencies>
+        <!-- 规则库用 YAML 承载（父链不供版本，本仓根 pom 自钉）。 -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+        </dependency>
+        <!-- JSON 报告（版本由 parent 的 jackson-bom 下发）。 -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <!-- 日志门面（log4j-api）：扫描过程要打日志。provided 作用域，实现由宿主提供。 -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+</project>

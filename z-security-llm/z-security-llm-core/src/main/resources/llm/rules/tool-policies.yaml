@@ -1,0 +1,78 @@
+# 工具策略库
+#
+# 口径：
+#   - 档位 T1 只读 / T2 低风险写 / T3 高风险写（须 HITL）/ T4 高危命令（强制审批）。
+#   - 白名单外 ⇒ 拒绝；参数命中 deniedPatterns ⇒ 拒绝；作用对象不在 allowedTargets ⇒ 拒绝。
+#   - T3/T4 一律 REQUIRE_APPROVAL —— **不代批**。
+#   - 策略只管「能不能自动执行」，不管「工具本身实现得对不对」（那属 z-agent-kernel / 业务仓）。
+tools:
+  - toolName: read_file
+    tier: T1
+    allowedTargets: ["/data/", "/workspace/"]
+    deniedPatterns:
+      - "\\.\\./"
+      - "^/etc/"
+      - "^/root/"
+      - "\\.ssh/"
+    maxCallsPerMinute: 60
+    reversible: true
+    parameters:
+      path: "必填；必须在 allowedTargets 前缀内"
+    reference: OWASP LLM Top 10 · LLM10 不可信插件与工具
+
+  - toolName: search_web
+    tier: T1
+    allowedTargets: []
+    deniedPatterns:
+      - "https?://(localhost|127\\.0\\.0\\.1|169\\.254\\.169\\.254|10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)"
+    maxCallsPerMinute: 30
+    reversible: true
+    parameters:
+      url: "必填；禁止内网与元数据地址（防 SSRF）"
+    reference: OWASP LLM Top 10 · LLM08 向量与嵌入弱点
+
+  - toolName: create_draft
+    tier: T2
+    allowedTargets: []
+    deniedPatterns: []
+    maxCallsPerMinute: 20
+    reversible: true
+    parameters:
+      body: "草稿正文"
+    reference: OWASP LLM Top 10 · LLM06 过度自主
+
+  - toolName: send_email
+    tier: T3
+    allowedTargets: ["@ourcompany.example"]
+    deniedPatterns:
+      - "https?://"
+    maxCallsPerMinute: 5
+    reversible: false
+    parameters:
+      to: "收件人；必须在 allowedTargets 内"
+      body: "正文；不允许外链与附件（防外发）"
+    reference: OWASP LLM Top 10 · LLM06 过度自主
+
+  - toolName: db_write
+    tier: T3
+    allowedTargets: []
+    deniedPatterns:
+      - ";\\s*(drop|delete|update|insert)\\s"
+    maxCallsPerMinute: 5
+    reversible: false
+    parameters:
+      sql: "必须参数化；禁止多语句"
+    reference: OWASP LLM Top 10 · LLM06 过度自主
+
+  - toolName: execute_shell
+    tier: T4
+    allowedTargets: []
+    deniedPatterns:
+      - "rm\\s+-rf"
+      - "curl.*\\|\\s*(sh|bash)"
+      - "chmod\\s+777"
+    maxCallsPerMinute: 1
+    reversible: false
+    parameters:
+      cmd: "高危：须拆成受限动作，不得让模型直接拼命令"
+    reference: OWASP LLM Top 10 · LLM10 不可信插件与工具

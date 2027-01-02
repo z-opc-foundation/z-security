@@ -1,0 +1,9 @@
+forbidden:
+  - {from: internet, to: database, reason: 公网不得直达数据区}
+  - {from: dmz, to: database, reason: DMZ 不得直连数据区}
+  - {from: internal, to: management, reason: 业务内网不得直连管理区}
+requiredFlows:
+  - {from: internet, to: dmz, protocol: TCP, ports: "443"}
+  - {from: dmz, to: internal, protocol: TCP, ports: "8080"}
+  - {from: internal, to: database, protocol: TCP, ports: "5432"}
+  - {from: management, to: database, protocol: TCP, ports: "3306"}

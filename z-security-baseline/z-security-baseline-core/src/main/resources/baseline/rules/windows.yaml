@@ -1,0 +1,52 @@
+# Windows 终端基线规则库
+#
+# 口径同 linux.yaml。本文件供 Windows 宿主使用；非 Windows 机器上扫描不会命中这些规则。
+rules:
+  - id: WIN-FW-001
+    title: 防火墙所有配置文件应处于开启状态
+    os: windows
+    severity: HIGH
+    category: 网络
+    kind: command
+    target: netsh advfirewall show allprofiles state
+    expect: contains:ON
+    remediation: netsh advfirewall set allprofiles state on；域/专用/公用三档都要开。
+    references:
+      - CIS Windows Benchmark · 防火墙配置
+
+  - id: WIN-SM-001
+    title: Sysmon 应处于运行状态
+    os: windows
+    severity: MEDIUM
+    category: 审计
+    kind: process
+    target: Sysmon64
+    expect: equals:running
+    remediation: 安装并启动 Sysmon（进程创建/网络连接/注册表写入的遥测底座），是终端检测能力的输入源。
+    references:
+      - CIS Windows Benchmark · 系统审计
+
+  - id: WIN-AUD-001
+    title: 登录/注销审计策略应记录成功与失败
+    os: windows
+    severity: HIGH
+    category: 审计
+    kind: command
+    target: auditpol /get /subcategory:"Logon/Logoff"
+    expect: contains:Failure
+    remediation: auditpol /set /subcategory:"Logon/Logoff" /success:enable /failure:enable；只记成功会漏掉爆破与横向移动。
+    references:
+      - CIS Windows Benchmark · 系统审计
+      - 等保2.0 三级 · 安全审计
+
+  - id: WIN-LSA-001
+    title: LSA 凭据保护应处于启用状态
+    os: windows
+    severity: MEDIUM
+    category: 加固
+    kind: command
+    target: reg query "HKLM\SYSTEM\CurrentControlSet\Control\Lsa" /v RunAsPPL
+    expect: contains:0x1
+    remediation: 启用 Credential Guard（LSA Protection）；否则 lsass 内存可被任意管理员进程读取提取凭据。
+    references:
+      - CIS Windows Benchmark · 凭据保护

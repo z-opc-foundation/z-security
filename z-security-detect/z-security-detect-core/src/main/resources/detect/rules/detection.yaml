@@ -1,0 +1,106 @@
+# 端点检测规则库
+#
+# 口径：
+#   - 条件是 AND 语义（全部满足才命中）：OR 拼装会让规则语义失控，需要时请拆成多条规则
+#   - dataSource 只取该类事件，不跨类匹配
+#   - windowSeconds 内命中次数 ≥ threshold ⇒ 一条告警；同一簇窗口只出一条
+#   - technique 用 ATT&CK 技术号；references 只写依据名，不写会漂移的精确条款号
+rules:
+  - id: DET-NET-001
+    title: 短时间内大量端口监听
+    severity: MEDIUM
+    technique: T1049
+    tactics: [Discovery]
+    dataSource: NETWORK
+    windowSeconds: 300
+    threshold: 5
+    conditions:
+      - field: action
+        operator: EQUALS
+        value: LISTEN
+    recommendation: 核对监听进程归属；非业务端口批量出现通常是挖矿木马或后门常驻，先按端口逐个定位进程再处置。
+    references:
+      - MITRE ATT&CK · T1049 System Network Connections Discovery
+
+  - id: DET-NET-002
+    title: 高风险端口处于监听状态
+    severity: HIGH
+    technique: T1049
+    tactics: [Discovery]
+    dataSource: NETWORK
+    windowSeconds: 60
+    threshold: 1
+    conditions:
+      - field: attributes.port
+        operator: REGEX
+        value: "^(22|23|445|3306|5432|6379|3389|9200)$"
+    recommendation: 逐个确认这些端口是否应开；管理端口（22/3389）与数据库端口（3306/5432/6379）不应在终端直接暴露。
+    references:
+      - MITRE ATT&CK · T1049 System Network Connections Discovery
+
+  - id: DET-CFG-001
+    title: 关键配置指纹发生变化
+    severity: MEDIUM
+    technique: T1543
+    tactics: [Persistence]
+    dataSource: CONFIG
+    windowSeconds: 60
+    threshold: 1
+    conditions:
+      - field: action
+        operator: EQUALS
+        value: CHANGE
+    recommendation: 用基线仓复核变更后的配置是否仍合规（z-security-baseline 判「配得对不对」，本仓只报「变了」）。
+    references:
+      - MITRE ATT&CK · T1543 Create or Modify System Process
+
+  - id: DET-AUTH-001
+    title: 短时间内多次失败登录
+    severity: HIGH
+    technique: T1110
+    tactics: [Credential Access]
+    dataSource: LOGIN
+    windowSeconds: 300
+    threshold: 5
+    conditions:
+      - field: action
+        operator: EQUALS
+        value: LOGIN
+      - field: outcome
+        operator: EQUALS
+        value: FAILURE
+    recommendation: 锁定来源地址并确认账号是否被爆破；配合威胁情报仓查该来源 IP 是否在 IOC 库里。
+    references:
+      - MITRE ATT&CK · T1110 Brute Force
+
+  - id: DET-PROC-001
+    title: 从临时目录执行进程
+    severity: HIGH
+    technique: T1204
+    tactics: [Execution]
+    dataSource: PROCESS
+    windowSeconds: 300
+    threshold: 1
+    conditions:
+      - field: object
+        operator: REGEX
+        value: "(^|/)(/tmp/|/var/tmp/|/dev/shm/)"
+    recommendation: 临时目录执行是投递链的典型落点；取回样本送沙箱分析，并确认是正常运维还是投递。
+    references:
+      - MITRE ATT&CK · T1204 User Execution
+
+  - id: DET-SVC-001
+    title: 短时间内新起大量服务
+    severity: LOW
+    technique: T1543
+    tactics: [Persistence]
+    dataSource: SERVICE
+    windowSeconds: 600
+    threshold: 10
+    conditions:
+      - field: action
+        operator: EQUALS
+        value: RUNNING
+    recommendation: 对照基线清单核对新增服务；不在基线内的服务单元优先排查（挖矿代理、隧道、计划任务后门）。
+    references:
+      - MITRE ATT&CK · T1543 Create or Modify System Process

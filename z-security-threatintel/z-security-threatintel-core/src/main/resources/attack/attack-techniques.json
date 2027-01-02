@@ -1,0 +1,110 @@
+[
+  {
+    "id": "T1059",
+    "name": "Command and Scripting Interpreter",
+    "tactics": ["Execution"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["PROCESS"],
+    "description": "攻击者通过命令行、PowerShell、脚本解释器执行命令，是终端上最常见的落地与横向手段。",
+    "references": ["https://attack.mitre.org/techniques/T1059/"]
+  },
+  {
+    "id": "T1053",
+    "name": "Scheduled Task/Job",
+    "tactics": ["Execution", "Persistence"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["PROCESS", "CONFIG"],
+    "description": "创建计划任务实现持久化与周期性执行。",
+    "references": ["https://attack.mitre.org/techniques/T1053/"]
+  },
+  {
+    "id": "T1543",
+    "name": "Create or Modify System Process",
+    "tactics": ["Persistence", "Privilege Escalation"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["SERVICE", "CONFIG"],
+    "description": "创建或修改系统服务以获得持久化执行能力。",
+    "references": ["https://attack.mitre.org/techniques/T1543/"]
+  },
+  {
+    "id": "T1547",
+    "name": "Boot or Logon Autostart Execution",
+    "tactics": ["Persistence"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["CONFIG", "FILE"],
+    "description": "写入自启动项（启动项、计划任务、launchd、内核模块等）实现驻留。",
+    "references": ["https://attack.mitre.org/techniques/T1547/"]
+  },
+  {
+    "id": "T1071",
+    "name": "Application Layer Protocol",
+    "tactics": ["Command and Control"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["NETWORK"],
+    "description": "用 HTTP/DNS 等应用层协议与控制端通信，规避只看端口的检测。",
+    "references": ["https://attack.mitre.org/techniques/T1071/"]
+  },
+  {
+    "id": "T1041",
+    "name": "Exfiltration Over C2 Channel",
+    "tactics": ["Exfiltration"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["NETWORK"],
+    "description": "借已建立的命令控制通道外传数据。",
+    "references": ["https://attack.mitre.org/techniques/T1041/"]
+  },
+  {
+    "id": "T1003",
+    "name": "OS Credential Dumping",
+    "tactics": ["Credential Access"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["PROCESS", "FILE"],
+    "description": "从内存、注册表或影子文件中提取凭据。",
+    "references": ["https://attack.mitre.org/techniques/T1003/"]
+  },
+  {
+    "id": "T1027",
+    "name": "Obfuscated Files or Information",
+    "tactics": ["Defense Evasion"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["FILE", "PROCESS"],
+    "description": "对载荷做编码、加密或加壳以对抗静态检测。",
+    "references": ["https://attack.mitre.org/techniques/T1027/"]
+  },
+  {
+    "id": "T1078",
+    "name": "Valid Accounts",
+    "tactics": ["Initial Access", "Persistence", "Defense Evasion"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["AUTH", "LOGIN"],
+    "description": "使用合法账号（窃取的或弱口令的）进入系统。",
+    "references": ["https://attack.mitre.org/techniques/T1078/"]
+  },
+  {
+    "id": "T1110",
+    "name": "Brute Force",
+    "tactics": ["Credential Access"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["AUTH", "LOGIN"],
+    "description": "暴力破解或喷洒式尝试账号口令。",
+    "references": ["https://attack.mitre.org/techniques/T1110/"]
+  },
+  {
+    "id": "T1486",
+    "name": "Data Encrypted for Impact",
+    "tactics": ["Impact"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["FILE", "PROCESS"],
+    "description": "加密数据实施勒索破坏。",
+    "references": ["https://attack.mitre.org/techniques/T1486/"]
+  },
+  {
+    "id": "T1562",
+    "name": "Impair Defenses",
+    "tactics": ["Defense Evasion"],
+    "platforms": ["Windows", "Linux", "macOS"],
+    "dataSources": ["CONFIG", "PROCESS", "SERVICE"],
+    "description": "关闭或篡改防护能力（杀软、日志、审计）以规避检测。",
+    "references": ["https://attack.mitre.org/techniques/T1562/"]
+  }
+]

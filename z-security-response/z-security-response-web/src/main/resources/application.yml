@@ -1,0 +1,18 @@
+# z-security-response 管控面配置（独立进程 / 开发自测用）
+server:
+  port: ${Z_SECURITY_RESPONSE_SERVER_PORT:8104}
+
+spring:
+  application:
+    name: z-security-response-web
+
+# actuator 只暴露 health,info（与 suit 服务状态页对得上）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  level:
+    com.zifang.z.security.response: INFO

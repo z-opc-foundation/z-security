@@ -1,0 +1,24 @@
+# 许可证策略 —— 哪些许可证能进、哪些不能进
+#
+# 口径：
+#   - 白名单 + 黑名单两边都有：黑名单命中直接拒绝；白名单命中放行；
+#     **剩下的一律待复核**——不在白名单里的不自动放行
+#   - 许可证号按 SPDX 写法（大小写不敏感；比对时忽略空格与标点）
+#   - unknownVerdict 是「组件没声明许可证」时的结论；「声明了但认不出」固定为待复核
+
+licensePolicy:
+  allowed:
+    - MIT
+    - Apache-2.0
+    - BSD-2-Clause
+    - BSD-3-Clause
+    - ISC
+    - MPL-2.0
+  denied:
+    - GPL-3.0
+    - GPL-3.0-only
+    - GPL-3.0-or-later
+    - AGPL-3.0
+    - AGPL-3.0-only
+    - SSPL-1.0
+  unknownVerdict: REVIEW_REQUIRED

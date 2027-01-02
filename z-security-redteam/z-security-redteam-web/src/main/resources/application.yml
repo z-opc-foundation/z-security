@@ -1,0 +1,24 @@
+# z-security-redteam 管控面配置
+#
+# 端口可用环境变量 Z_SECURITY_REDTEAM_SERVER_PORT 覆盖（默认 8109）。
+# 本模块只读管控面：不连库、不写盘、不发起任何攻击动作。
+
+server:
+  port: ${Z_SECURITY_REDTEAM_SERVER_PORT:8109}
+
+spring:
+  application:
+    name: z-security-redteam-web
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.zifang.z.security.redteam: INFO

@@ -1,0 +1,41 @@
+# 资产目录（内置样例，5 台）
+#
+# criticality: HIGH / MEDIUM / LOW —— 决定 SLA 天数表与风险排序加分；
+# internetExposed: 是否互联网暴露 —— 高优先判定因子 + 风险排序加分；
+# zone: 网络区域（可选，纯展示）。
+# 本仓不做资产发现：资产目录由宿主登记注入。
+assets:
+  - assetId: payment-db
+    name: 支付主库
+    owner: 支付平台组
+    criticality: HIGH
+    internetExposed: false
+    zone: prod-core
+
+  - assetId: public-web
+    name: 对外门户 Web
+    owner: Web 前端组
+    criticality: HIGH
+    internetExposed: true
+    zone: prod-dmz
+
+  - assetId: ci-runner
+    name: CI 构建执行器
+    owner: 研发效能组
+    criticality: MEDIUM
+    internetExposed: false
+    zone: prod-ci
+
+  - assetId: bastion
+    name: 运维堡垒机
+    owner: 基础架构组
+    criticality: HIGH
+    internetExposed: false
+    zone: prod-mgmt
+
+  - assetId: dev-box
+    name: 研发沙箱机
+    owner: 研发效能组
+    criticality: LOW
+    internetExposed: false
+    zone: office-dev

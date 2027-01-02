@@ -1,0 +1,130 @@
+# 威胁模板库
+#
+# 口径：
+#   - 模板 = 「什么样的流 × 哪一类 STRIDE ⇒ 什么样的攻击面」。
+#     改模板不改代码——模板是知识资产。
+#   - fromKind / toKind 取值：process / data_store / external_entity（空 = 不限）。
+#   - requireBoundaryCrossing：必须跨信任边界（外部实体进出、内外网之间）。
+#   - requireUnencrypted：必须未加密传输。
+#   - scores 五维初值（damage / reproducibility / exploitability / affectedUsers / discoverability，1-10）。
+#   - confidence 置信度初值（0-100）：推导出来的候选天然低于人确认过的，**必须有人复核**。
+templates:
+  - category: SPOOFING
+    fromKind: external_entity
+    attackVector: 伪造凭证发起请求
+    description: "外部实体 {from} 可直接向 {to} 发起请求；若 {to} 未做足身份校验，攻击者可冒充合法用户访问 {data}。"
+    scores:
+      damage: 7
+      reproducibility: 8
+      exploitability: 7
+      affectedUsers: 6
+      discoverability: 5
+    confidence: 55
+
+  - category: SPOOFING
+    requireBoundaryCrossing: true
+    attackVector: 伪造会话或令牌冒用身份
+    description: "跨信任边界的数据「{data}」若依赖可重放的凭证，攻击者可在边界外侧冒用身份通过 {to}。"
+    scores:
+      damage: 7
+      reproducibility: 7
+      exploitability: 6
+      affectedUsers: 6
+      discoverability: 4
+    confidence: 50
+
+  - category: TAMPERING
+    toKind: data_store
+    attackVector: 篡改写入数据
+    description: "写入 {to} 的 {data} 若缺少完整性校验（签名/校验和），攻击者可篡改落库内容。"
+    scores:
+      damage: 8
+      reproducibility: 7
+      exploitability: 6
+      affectedUsers: 8
+      discoverability: 4
+    confidence: 55
+
+  - category: TAMPERING
+    requireUnencrypted: true
+    attackVector: 传输途中篡改
+    description: "「{data}」以 {protocol} 明文传输，链路上可被篡改而不被察觉。"
+    scores:
+      damage: 7
+      reproducibility: 8
+      exploitability: 7
+      affectedUsers: 7
+      discoverability: 5
+    confidence: 60
+
+  - category: REPUDIATION
+    fromKind: external_entity
+    attackVector: 否认已提交的操作
+    description: "{from} 对 {to} 的操作若缺少可不可否认的留痕（签名日志 / 操作审计），事后无法举证。"
+    scores:
+      damage: 5
+      reproducibility: 8
+      exploitability: 7
+      affectedUsers: 5
+      discoverability: 4
+    confidence: 50
+
+  - category: INFORMATION_DISCLOSURE
+    requireUnencrypted: true
+    attackVector: 链路窃听读取明文
+    description: "「{data}」明文传输（{protocol}），链路上任何位置都能读到内容。"
+    scores:
+      damage: 8
+      reproducibility: 8
+      exploitability: 7
+      affectedUsers: 8
+      discoverability: 5
+    confidence: 65
+
+  - category: INFORMATION_DISCLOSURE
+    toKind: data_store
+    attackVector: 越权读取或备份泄露
+    description: "写入 {to} 的 {data} 若缺少访问控制或加密，泄露路径包括越权查询与备份外流。"
+    scores:
+      damage: 8
+      reproducibility: 7
+      exploitability: 6
+      affectedUsers: 8
+      discoverability: 4
+    confidence: 55
+
+  - category: DENIAL_OF_SERVICE
+    fromKind: external_entity
+    attackVector: 洪泛耗尽下游资源
+    description: "{from} 可无限制地对 {to} 发起请求，缺少限流与配额时容易耗尽 {data} 相关资源。"
+    scores:
+      damage: 6
+      reproducibility: 8
+      exploitability: 8
+      affectedUsers: 7
+      discoverability: 6
+    confidence: 50
+
+  - category: ELEVATION_OF_PRIVILEGE
+    toKind: process
+    attackVector: 绕过权限检查提权
+    description: "{to} 若未对「{data}」做细粒度授权，攻击者可能以低权限身份访问高权限功能。"
+    scores:
+      damage: 9
+      reproducibility: 6
+      exploitability: 6
+      affectedUsers: 8
+      discoverability: 4
+    confidence: 50
+
+  - category: ELEVATION_OF_PRIVILEGE
+    requireBoundaryCrossing: true
+    attackVector: 跨边界访问越权资源
+    description: "跨信任边界的「{data}」若只做了边界内的粗粒度防护，越界后可直达 {to} 的高权限功能。"
+    scores:
+      damage: 9
+      reproducibility: 6
+      exploitability: 6
+      affectedUsers: 8
+      discoverability: 3
+    confidence: 45
