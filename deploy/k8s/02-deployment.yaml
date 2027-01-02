@@ -1,0 +1,174 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: z-security
+  namespace: z-security
+  labels:
+    app.kubernetes.io/name: z-security
+    app.kubernetes.io/part-of: z-opc-foundation
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: z-security
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: z-security
+        app.kubernetes.io/part-of: z-opc-foundation
+    spec:
+      containers:
+        - name: z-security
+          image: z-security:20270102-2d08a6fb41
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8098
+              protocol: TCP
+          env:
+            - name: SERVER_PORT
+              value: "8098"
+            - name: Z_SECURITY_SERVER_PORT
+              value: "8098"
+            - name: ZEXT_CONSOLE_URL
+              value: "http://z-ext-admin.z-ext.svc.cluster.local:8888"
+            - name: Z_SECURITY_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-db
+                  key: host
+            - name: Z_SECURITY_DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-db
+                  key: port
+            - name: Z_SECURITY_DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-db
+                  key: database
+            - name: Z_SECURITY_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-db
+                  key: username
+            - name: Z_SECURITY_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-db
+                  key: password
+            - name: Z_SECURITY_AUDIT_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-audit-db
+                  key: host
+            - name: Z_SECURITY_AUDIT_DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-audit-db
+                  key: port
+            - name: Z_SECURITY_AUDIT_DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-audit-db
+                  key: database
+            - name: Z_SECURITY_AUDIT_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-audit-db
+                  key: username
+            - name: Z_SECURITY_AUDIT_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-audit-db
+                  key: password
+            - name: Z_SECURITY_MASK_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-mask-db
+                  key: host
+            - name: Z_SECURITY_MASK_DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-mask-db
+                  key: port
+            - name: Z_SECURITY_MASK_DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-mask-db
+                  key: database
+            - name: Z_SECURITY_MASK_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-mask-db
+                  key: username
+            - name: Z_SECURITY_MASK_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-mask-db
+                  key: password
+            - name: Z_SECURITY_SENSE_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-sense-db
+                  key: host
+            - name: Z_SECURITY_SENSE_DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-sense-db
+                  key: port
+            - name: Z_SECURITY_SENSE_DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-sense-db
+                  key: database
+            - name: Z_SECURITY_SENSE_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-sense-db
+                  key: username
+            - name: Z_SECURITY_SENSE_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-sense-db
+                  key: password
+            - name: Z_SECURITY_WATERMARK_DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-watermark-db
+                  key: host
+            - name: Z_SECURITY_WATERMARK_DB_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-watermark-db
+                  key: port
+            - name: Z_SECURITY_WATERMARK_DB_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-watermark-db
+                  key: database
+            - name: Z_SECURITY_WATERMARK_DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-watermark-db
+                  key: username
+            - name: Z_SECURITY_WATERMARK_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: z-security-watermark-db
+                  key: password
+          startupProbe:
+            tcpSocket:
+              port: 8098
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: 8098
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8098
+            periodSeconds: 20
+            failureThreshold: 3
